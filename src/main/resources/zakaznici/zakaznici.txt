@@ -1,0 +1,28 @@
+# Profily zákazníků. Číslo v hranatých závorkách odpovídá obrázku zakaznikN.png (např. [2] = zakaznik2.png).
+#
+# jmeno, prijmeni      ... vypíše se vždy správně na občanku
+# datumNarozeni        ... skutečné datum narození (DD.MM.RRRR), na občance se generuje náhodné
+# dospely              ... true / false
+# preferovaneNakupy    ... ID zboží ze zbozi.txt oddělená čárkou, zákazník je bere častěji (pokud jsou odemčená)
+# konverzace1 až 5     ... max. 5 konverzací, jedna se náhodně vybere při příchodu zákazníka
+#                          repliky odděluj znakem |, na začátek repliky dej Z: (zákazník) nebo P: (pokladní)
+
+[1]
+jmeno=Karel
+prijmeni=Škabrada
+datumNarozeni=03.09.2003
+dospely=true
+preferovaneNakupy=16,44,38,12
+konverzace1=Z:Dobrý den, spěchám, prosím rychle.|P:Hned to bude.
+konverzace2=
+konverzace3=
+
+[2]
+jmeno=Petr
+prijmeni=Moulis
+datumNarozeni=21.06.2001
+dospely=true
+preferovaneNakupy=36,75,73,23
+konverzace1=Z:Dobrý den, pivo je ve slevě?|P:Bohužel tento týden ne.|Z:Škoda, beru ho stejně.
+konverzace2=
+konverzace3=

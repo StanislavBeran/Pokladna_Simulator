@@ -31,6 +31,16 @@ public class PokladnaSimulator extends JPanel {
     private VracenePenize panelVracenychPenez;
     private HerniMenu herniMenu;
     private ObchodMenu obchodMenu;
+    private DatumPanel datumPanel;
+    private KontrolaDokladuOkno kontrolaDokladu;
+    private NapovedaKliknuti napovedaTerminalu;
+    private InteraktivniZona terminal;
+
+    private static final String NAZEV_TERMINALU = "Platební terminál";
+    private final java.util.Random nahoda = new java.util.Random();
+    private final java.util.Map<Integer, Integer> zakazniciPodleCisla = new java.util.HashMap<>();
+    private int priplatekZaDospele = 0;
+    private double nasobicTrzbyNakupu = 1.0;
 
     private JPanel fullscreenOverlay;
     private boolean isFullscreen = false;
@@ -78,6 +88,7 @@ public class PokladnaSimulator extends JPanel {
 
     private static final double PRAH_SPOKOJENOSTI_KOMBO = 0.6; // nad = kombo roste
     private static final double PRAH_NASTVANI = 0.3;           // pod = kombo se ruší
+    private static final double SANCE_PLATBY_KARTOU = 0.5;
 
     public PokladnaSimulator(Menu okno) {
         this.hlavniOkno = okno;
@@ -99,6 +110,16 @@ public class PokladnaSimulator extends JPanel {
             zakaznikPanel = new ZakaznikPanel(() -> spravcePasu != null ? spravcePasu.getPomerTrpelivosti() : 1.0);
             vrstvy.add(zakaznikPanel, Integer.valueOf(5));
 
+
+            datumPanel = new DatumPanel(stav::getDatumSmeny);
+            vrstvy.add(datumPanel, Integer.valueOf(5));
+
+            kontrolaDokladu = new KontrolaDokladuOkno(() -> zakaznikPanel != null && zakaznikPanel.isVisible()
+                    ? zakaznikPanel.getBounds() : null);
+            vrstvy.add(kontrolaDokladu, Integer.valueOf(6));
+
+            napovedaTerminalu = new NapovedaKliknuti();
+            vrstvy.add(napovedaTerminalu, Integer.valueOf(6));
 
             notifikacniBanner = new NotifikacniBanner();
             vrstvy.add(notifikacniBanner, Integer.valueOf(10));
@@ -142,7 +163,9 @@ public class PokladnaSimulator extends JPanel {
             panelObrazovky = new PokladnaObrazovka(false, zboziList, this::toggleFullscreen, this, TypZbozi.KATEGORIE_VSE, "", "", new ArrayList<>());
             vrstvy.add(panelObrazovky, Integer.valueOf(4));
 
-            hotspoty.add(new InteraktivniZona(745, 476, 41, 72, "Platební terminál", this));
+            terminal = new InteraktivniZona(745, 476, 41, 72, NAZEV_TERMINALU, this);
+            terminal.setVisible(false);
+            hotspoty.add(terminal);
             hotspoty.add(new InteraktivniZona(800, 330, 20, 20, "vypínač", true, this));
 
             hotspoty.add(new InteraktivniZona(532, 580, 38, 72, "100 Kč", this));
@@ -185,6 +208,7 @@ public class PokladnaSimulator extends JPanel {
         if (e.getID() == java.awt.event.KeyEvent.KEY_PRESSED) {
             if (panelObrazovky == null || !panelObrazovky.isVisible()) return false;
             if (konecSmeny != null && konecSmeny.isVisible()) return true;
+            if (kontrolaDokladu != null && kontrolaDokladu.isVisible()) return true;
             if (herniMenu != null && herniMenu.isVisible()) return false;
             if (obchodMenu != null && obchodMenu.isVisible()) return false;
             if (potvrdTutorial()) return true;
@@ -308,6 +332,10 @@ public class PokladnaSimulator extends JPanel {
         int horniOkraj = (int) (16 * scaleH);
         if (panelPenez != null) {
             panelPenez.setBounds((int) (20 * scaleW), horniOkraj, (int) (230 * scaleW), vyskaHud);
+            if (datumPanel != null) {
+                datumPanel.setBounds((int) (20 * scaleW), horniOkraj + vyskaHud + (int) (6 * scaleH),
+                        (int) (170 * scaleW), (int) (30 * scaleH));
+            }
         }
         if (smenaLista != null) {
             int sirka = (int) (540 * scaleW);
@@ -324,6 +352,8 @@ public class PokladnaSimulator extends JPanel {
             }
             zakaznikPanel.setBounds(pravyX - sirkaKarty, (int) (ZAKAZNIK_Y * scaleH), sirkaKarty, vyskaKarty);
         }
+        if (kontrolaDokladu != null) kontrolaDokladu.setBounds(0, 0, w, h);
+        if (napovedaTerminalu != null) napovedaTerminalu.setBounds(0, 0, w, h);
         if (notifikacniBanner != null) {
             notifikacniBanner.setBounds(0, 0, w, h);
             if (panelObrazovky != null) {
@@ -416,8 +446,28 @@ public class PokladnaSimulator extends JPanel {
         if (spravcePasu != null) {
             spravcePasu.odstartujPas();
         }
-        if (zakaznikPanel != null) zakaznikPanel.novyZakaznik();
+        ukazObsluhovanehoZakaznika();
     }
+
+    private int indexZakaznika(int cisloZakaznika) {
+        if (zakaznikPanel == null) return -1;
+        return zakazniciPodleCisla.computeIfAbsent(cisloZakaznika,
+                c -> zakaznikPanel.nahodnyIndexMimo(zakazniciPodleCisla.getOrDefault(c - 1, -1)));
+    }
+
+    public List<Integer> getPreferovaneZbozi(int cisloZakaznika) {
+        int index = indexZakaznika(cisloZakaznika);
+        if (index < 0) return new ArrayList<>();
+        return zakaznikPanel.getProfil(index).preferovaneNakupy;
+    }
+
+    private void ukazObsluhovanehoZakaznika() {
+        if (zakaznikPanel == null || spravcePasu == null) return;
+        int cislo = spravcePasu.getObsluhovanyZakaznik();
+        zakazniciPodleCisla.keySet().removeIf(c -> c < cislo - 1);
+        zakaznikPanel.novyZakaznik(indexZakaznika(cislo));
+    }
+
     public void nactiPenize(int penize) {
         stav.setPenize(penize);
         if (panelPenez != null) {
@@ -454,13 +504,6 @@ public class PokladnaSimulator extends JPanel {
             @Override public Rectangle smenaLista() { return naTutorial(smenaLista); }
             @Override public Rectangle penize() { return naTutorial(panelPenez); }
             @Override public Rectangle obrazovkaPokladny() { return naTutorial(panelObrazovky); }
-
-            @Override public Rectangle terminal() {
-                for (InteraktivniZona zona : hotspoty) {
-                    if (zona.getNazev().equals("Platební terminál")) return naTutorial(zona);
-                }
-                return null;
-            }
 
             @Override public Rectangle platidla() {
                 Rectangle spolecny = null;
@@ -538,15 +581,108 @@ public class PokladnaSimulator extends JPanel {
         }
 
         cekaNaPlatbu = true;
-        Boolean vynucena = (tutorial != null) ? tutorial.vynucenaPlatbaKartou() : null;
-        platbaKartou = (vynucena != null) ? vynucena : Math.random() < 0.5;
+        platbaKartou = false;
+        priplatekZaDospele = 0;
+        nasobicTrzbyNakupu = 1.0;
+        if (kontrolaDokladu != null && zakaznikPanel != null && panelObrazovky.obsahujeZboziProDospele()) {
+            spustKontroluVeku();
+        } else {
+            pokracujPoKontroleVeku();
+        }
+    }
+
+    private boolean tutorialBezi() {
+        return tutorial != null && tutorial.jeAktivni();
+    }
+
+    private void spustKontroluVeku() {
+        int index = zakaznikPanel.getAktualniIndex();
+        ProfilZakaznika profil = zakaznikPanel.getProfil(index);
+        java.time.LocalDate dnes = stav.getDatumSmeny();
+        ObcanskyPrukaz prukaz = ObcanskyPrukaz.vygeneruj(profil.jmeno, profil.prijmeni,
+                zakaznikPanel.getPocetZakazniku() > 1, dnes, nahoda);
+        int indexFotky = prukaz.spravnaFotka ? index : zakaznikPanel.nahodnyIndexMimo(index);
+
+        kontrolaDokladu.zobrazObcanku(prukaz, zakaznikPanel.getFotka(indexFotky), schvaleno -> {
+            boolean smi = prukaz.smiKoupit(dnes);
+            if (schvaleno == smi) {
+                oznamSpravnouKontrolu(schvaleno ? "Doklad je v pořádku." : "Prodej zboží pro dospělé zamítnut.");
+            } else {
+                String duvod;
+                if (smi) duvod = "Doklad byl v pořádku.";
+                else if (!prukaz.spravnaFotka) duvod = "Fotka na dokladu nepatří zákazníkovi.";
+                else if (!prukaz.jeDospely(dnes)) duvod = "Zákazník ještě není plnoletý.";
+                else duvod = "Doklad už není platný.";
+                int srazka = stav.strhniZTrzbySmeny(StavHry.SRAZKA_ZA_SPATNOU_KONTROLU);
+                oznamSpatnouKontrolu(duvod, "−" + Vzhled.kc(srazka) + " z tržby směny");
+            }
+
+            if (schvaleno) {
+                priplatekZaDospele = panelObrazovky.getCenaZboziProDospele();
+            } else {
+                panelObrazovky.odeberZboziProDospele();
+                cenaNakupu = panelObrazovky.getCelkovaCena();
+                if (cenaNakupu == 0) {
+                    dokonciPlatbu(false);
+                    return;
+                }
+            }
+            pokracujPoKontroleVeku();
+        });
+    }
+
+    private void pokracujPoKontroleVeku() {
+        if (kontrolaDokladu != null && stav.maVernostniKarty() && !tutorialBezi()
+                && nahoda.nextDouble() < VernostniKarta.SANCE_UPLATNENI) {
+            java.time.LocalDate dnes = stav.getDatumSmeny();
+            VernostniKarta karta = VernostniKarta.vygeneruj(dnes, nahoda);
+            kontrolaDokladu.zobrazVernostniKartu(karta, uznano -> {
+                if (uznano == karta.jePlatna(dnes)) {
+                    nasobicTrzbyNakupu = VernostniKarta.NASOBIC_SPRAVNE;
+                    oznamSpravnouKontrolu("Tržba tohoto nákupu +20 %.");
+                } else {
+                    nasobicTrzbyNakupu = VernostniKarta.NASOBIC_SPATNE;
+                    oznamSpatnouKontrolu(karta.jePlatna(dnes) ? "Karta byla platná." : "Karta už propadla.",
+                            "Tržba tohoto nákupu −50 %");
+                }
+                zahajSamotnouPlatbu();
+            });
+        } else {
+            zahajSamotnouPlatbu();
+        }
+    }
+
+    private void oznamSpravnouKontrolu(String detail) {
+        if (notifikacniBanner != null) {
+            notifikacniBanner.zobraz(NotifikacniBanner.Typ.USPECH, "Správně", detail, 1800);
+        }
+    }
+
+    private void oznamSpatnouKontrolu(String duvod, String dusledek) {
+        SpravceZvuku.prehraj("chyba");
+        stav.zaevidujChybuSmeny();
+        if (smenaLista != null) {
+            smenaLista.aktualizuj(stav.getCisloSmeny(), stav.getTrzbaSmeny(), stav.getCilSmeny());
+                if (datumPanel != null) datumPanel.repaint();
+        }
+        if (notifikacniBanner != null) {
+            notifikacniBanner.zobraz(NotifikacniBanner.Typ.CHYBA, "Špatné rozhodnutí", duvod + " " + dusledek, 2600);
+        }
+    }
+
+    private void zahajSamotnouPlatbu() {
+        platbaKartou = stav.maPlatbuKartou() && !tutorialBezi() && nahoda.nextDouble() < SANCE_PLATBY_KARTOU;
         if (platbaKartou) {
             if (notifikacniBanner != null) {
                 notifikacniBanner.zobrazTrvale(NotifikacniBanner.Typ.PLATBA,
-                        "Platba kartou", cenaNakupu + " Kč");
+                        "Platba kartou", Vzhled.kc(cenaNakupu));
             }
             panelObrazovky.nastavStavPlatby(false, 0, 0);
-            if (tutorial != null) tutorial.platbaZahajena(true, cenaNakupu, 0);
+            if (terminal != null) terminal.setVisible(true);
+            if (napovedaTerminalu != null) {
+                napovedaTerminalu.zobraz(() -> terminal != null && terminal.isVisible() ? terminal.getBounds() : null,
+                        "Klikni na terminál", "Zákazník platí kartou " + Vzhled.kc(cenaNakupu));
+            }
         } else {
             int[] bankovky = {100, 200, 500, 1000, 2000, 5000};
             int dalZakanik = 0;
@@ -566,63 +702,70 @@ public class PokladnaSimulator extends JPanel {
                         "Platba hotově", "vrátit " + castkaVratit + " Kč");
             }
             panelObrazovky.nastavStavPlatby(true, castkaVratit, castkaVraceno);
-            if (tutorial != null) tutorial.platbaZahajena(false, cenaNakupu, castkaVratit);
+            if (panelVracenychPenez != null) panelVracenychPenez.nastavCil(castkaVratit);
+            if (tutorial != null) tutorial.platbaZahajena(castkaVratit);
         }
     }
 
+    private void skryjTerminal() {
+        if (terminal != null) terminal.setVisible(false);
+        if (napovedaTerminalu != null) napovedaTerminalu.skryj();
+    }
+
     public void zpracujKliknutiNaPolozku(String nazev) {
-        if (!cekaNaPlatbu) return;
+        if (!cekaNaPlatbu || (kontrolaDokladu != null && kontrolaDokladu.isVisible())) return;
 
         if (platbaKartou) {
-            if (nazev.equals("Platební terminál")) {
+            if (NAZEV_TERMINALU.equals(nazev)) {
+                SpravceZvuku.prehraj("pipnuti");
+                skryjTerminal();
                 if (notifikacniBanner != null) notifikacniBanner.skryj();
                 dokonciPlatbu(true);
             }
-        } else {
-            if (nazev.equals("Platební terminál")) {
-                if (notifikacniBanner != null) {
-                    notifikacniBanner.zobraz(NotifikacniBanner.Typ.INFO, "Zákazník platí hotově", "Vrať správné mince z kasy.", 2200);
-                }
-                return;
+            return;
+        }
+        if (NAZEV_TERMINALU.equals(nazev)) return;
+
+        try {
+            int hodnota = Integer.parseInt(nazev.replace(" Kč", "").trim());
+            castkaVraceno += hodnota;
+            panelObrazovky.nastavStavPlatby(true, castkaVratit, castkaVraceno);
+            if (panelVracenychPenez != null) {
+                panelVracenychPenez.pridejPenize(hodnota);
             }
-            try {
-                int hodnota = Integer.parseInt(nazev.replace(" Kč", "").trim());
-                castkaVraceno += hodnota;
+            if (castkaVraceno == castkaVratit) {
+                if (panelVracenychPenez != null) panelVracenychPenez.uspech();
+                if (notifikacniBanner != null) notifikacniBanner.skryj();
+                dokonciPlatbu(true);
+            } else if (castkaVraceno > castkaVratit) {
+                castkaVraceno = 0;
                 panelObrazovky.nastavStavPlatby(true, castkaVratit, castkaVraceno);
                 if (panelVracenychPenez != null) {
-                    panelVracenychPenez.pridejPenize(hodnota);
+                    panelVracenychPenez.chyba();
                 }
-                if (castkaVraceno == castkaVratit) {
-                    if (notifikacniBanner != null) notifikacniBanner.skryj();
-                    dokonciPlatbu(true);
-                } else if (castkaVraceno > castkaVratit) {
-                    castkaVraceno = 0;
-                    panelObrazovky.nastavStavPlatby(true, castkaVratit, castkaVraceno);
-                    if (panelVracenychPenez != null) {
-                        panelVracenychPenez.vycistiHromadku();
-                    }
-                    SpravceZvuku.prehraj("chyba");
-                    stav.zaevidujChybuSmeny();
-                    if (notifikacniBanner != null) {
-                        notifikacniBanner.zobraz(NotifikacniBanner.Typ.CHYBA, "Příliš mnoho!", "Vracíš víc než máš. Reset na 0.", 1400);
-                    }
-                }
-            } catch (NumberFormatException e) {
+                SpravceZvuku.prehraj("chyba");
+                stav.zaevidujChybuSmeny();
                 if (notifikacniBanner != null) {
-                    notifikacniBanner.zobraz(NotifikacniBanner.Typ.CHYBA, "Chyba", "Neznámá hodnota platidla.", 1100);
+                    notifikacniBanner.zobraz(NotifikacniBanner.Typ.CHYBA, "Příliš mnoho!", "Vracíš víc než máš. Reset na 0.", 1400);
                 }
+            }
+        } catch (NumberFormatException e) {
+            if (notifikacniBanner != null) {
+                notifikacniBanner.zobraz(NotifikacniBanner.Typ.CHYBA, "Chyba", "Neznámá hodnota platidla.", 1100);
             }
         }
     }
 
     private void dokonciPlatbu(boolean uspesne) {
         cekaNaPlatbu = false;
+        skryjTerminal();
+        if (kontrolaDokladu != null) kontrolaDokladu.skryj();
         if (panelVracenychPenez != null) {
-            panelVracenychPenez.vycistiHromadku();
+            panelVracenychPenez.zrus();
         }
         if (uspesne) {
             if (tutorial != null) tutorial.platbaDokoncena();
-            SpravceZvuku.prehraj("mince");
+            if (!platbaKartou) SpravceZvuku.prehraj("mince");
             double spokojenost = (spravcePasu != null) ? spravcePasu.getPomerTrpelivosti() : 1.0;
 
             if (spokojenost >= PRAH_SPOKOJENOSTI_KOMBO) {
@@ -632,25 +775,25 @@ public class PokladnaSimulator extends JPanel {
             }
             stav.zaevidujZakaznikaSmeny(spokojenost >= PRAH_SPOKOJENOSTI_KOMBO, spokojenost < PRAH_NASTVANI);
 
-            double faktorSpokojenosti = 0.5 + 0.5 * spokojenost; 
-            double nasobic = stav.getNasobicOdmen() * stav.getNasobicKomba() * faktorSpokojenosti;
+            double faktorSpokojenosti = 0.5 + 0.5 * spokojenost;
+            double nasobicXp = stav.getNasobicKomba() * faktorSpokojenosti;
 
             int zakladXp = vypocitejXpZaNakup(panelObrazovky.getPolozkyNaUctence());
-            int xpZaNakup = Math.max(1, (int) Math.round(zakladXp * nasobic));
-            int penizeZaNakup = Math.max(0, (int) Math.round(cenaNakupu * nasobic));
-
+            int xpZaNakup = Math.max(1, (int) Math.round(zakladXp * nasobicXp));
             nactiXp(stav.getCelkoveXp() + xpZaNakup);
-            nactiPenize(stav.getPenize() + penizeZaNakup);
 
-            boolean cilSplnen = stav.zaevidujNakup(penizeZaNakup);
+            int trzbaNakupu = (int) Math.round((cenaNakupu + priplatekZaDospele) * nasobicTrzbyNakupu);
+            boolean cilSplnen = stav.zaevidujNakup(trzbaNakupu);
 
             if (smenaLista != null) {
                 smenaLista.aktualizuj(stav.getCisloSmeny(), stav.getTrzbaSmeny(), stav.getCilSmeny());
+                if (datumPanel != null) datumPanel.repaint();
             }
 
-            String titulek = stav.getKomboSerie() >= 2 ? "Zaplaceno · kombo ×" + stav.getKomboSerie() : "Zaplaceno";
+            String titulek = platbaKartou ? "Zaplaceno kartou" : "Zaplaceno";
+            if (stav.getKomboSerie() >= 2) titulek += " · kombo ×" + stav.getKomboSerie();
             if (notifikacniBanner != null) {
-                notifikacniBanner.zobraz(NotifikacniBanner.Typ.USPECH, titulek, "+" + penizeZaNakup + " Kč", 2000);
+                notifikacniBanner.zobraz(NotifikacniBanner.Typ.USPECH, titulek, "tržba +" + Vzhled.kc(trzbaNakupu), 2000);
             }
 
             if (spokojenost < PRAH_NASTVANI) {
@@ -668,7 +811,7 @@ public class PokladnaSimulator extends JPanel {
         if (spravcePasu != null) {
             spravcePasu.dokonciNakupAZacniNovy();
         }
-        if (zakaznikPanel != null) zakaznikPanel.novyZakaznik();
+        ukazObsluhovanehoZakaznika();
     }
 
 
@@ -677,6 +820,7 @@ public class PokladnaSimulator extends JPanel {
         nactiPenize(stav.getPenize());
         if (smenaLista != null) {
             smenaLista.aktualizuj(stav.getCisloSmeny(), stav.getTrzbaSmeny(), stav.getCilSmeny());
+                if (datumPanel != null) datumPanel.repaint();
         }
         if (obchodMenu != null) obchodMenu.aktualizujNabidku();
 
@@ -751,6 +895,7 @@ public class PokladnaSimulator extends JPanel {
         stav.vynulujKombo();
         if (smenaLista != null) {
             smenaLista.aktualizuj(stav.getCisloSmeny(), stav.getTrzbaSmeny(), stav.getCilSmeny());
+                if (datumPanel != null) datumPanel.repaint();
         }
     }
 
@@ -878,6 +1023,7 @@ public class PokladnaSimulator extends JPanel {
         stav.setHraNactena(false);
         cekaNaPlatbu = false;
         platbaKartou = false;
+        zrusKontrolyAPlatbu();
         if (spravcePasu != null) {
             spravcePasu.vycistiVsechno();
         }
@@ -887,14 +1033,24 @@ public class PokladnaSimulator extends JPanel {
             panelObrazovky.nastavStavPlatby(false, 0, 0);
         }
         if (panelVracenychPenez != null) {
-            panelVracenychPenez.vycistiHromadku();
+            panelVracenychPenez.zrus();
         }
 
+    }
+
+    private void zrusKontrolyAPlatbu() {
+        skryjTerminal();
+        if (kontrolaDokladu != null) kontrolaDokladu.skryj();
+        if (notifikacniBanner != null) notifikacniBanner.skryj();
+        zakazniciPodleCisla.clear();
+        priplatekZaDospele = 0;
+        nasobicTrzbyNakupu = 1.0;
     }
 
     public void resetujZakaznika() {
         cekaNaPlatbu = false;
         platbaKartou = false;
+        zrusKontrolyAPlatbu();
         if (spravcePasu != null) {
             spravcePasu.vycistiVsechno();
         }
@@ -904,7 +1060,7 @@ public class PokladnaSimulator extends JPanel {
             panelObrazovky.nastavStavPlatby(false, 0, 0);
         }
         if (panelVracenychPenez != null) {
-            panelVracenychPenez.vycistiHromadku();
+            panelVracenychPenez.zrus();
         }
         stav.vynulujKombo();
         if (tutorial != null) {

@@ -13,8 +13,10 @@ public class StavHry {
         NEDOSTATEK_PENEZ
     }
     public enum Vylepseni {
-        RYCHLOST_PASU(0, 4),      
-        BONUS_ODMEN(1, 4),        
+        PLATBA_KARTOU(3, 1),
+        VERNOSTNI_KARTY(5, 1),
+        RYCHLOST_PASU(0, 4),
+        BONUS_ODMEN(1, 4),
         TRPELIVOST(2, 4),
         AUTO_SKEN_KUSOVE(4, 1);
 
@@ -27,10 +29,12 @@ public class StavHry {
         }
     }
 
-    public static final int POCET_VYLEPSENI = 5;
+    public static final int POCET_VYLEPSENI = 6;
+    public static final java.time.LocalDate DATUM_PRVNI_SMENY = java.time.LocalDate.of(2026, 1, 1);
+    public static final double SRAZKA_ZA_SPATNOU_KONTROLU = 0.25;
     private static final int XP_NA_LEVEL = 100;
     private static final int VYCHOZI_ODEMCENE_ID = 16;
-    private static final String VYCHOZI_VYLEPSENI = "00000";
+    private static final String VYCHOZI_VYLEPSENI = "000000";
 
     private int penize = 0;
     private int celkoveXp = 0;
@@ -150,6 +154,28 @@ public class StavHry {
 
     public boolean maAutoSkenKusove() {
         return getUrovenVylepseni(Vylepseni.AUTO_SKEN_KUSOVE) >= 1;
+    }
+
+    public boolean maPlatbuKartou() {
+        return getUrovenVylepseni(Vylepseni.PLATBA_KARTOU) >= 1;
+    }
+
+    public boolean maVernostniKarty() {
+        return getUrovenVylepseni(Vylepseni.VERNOSTNI_KARTY) >= 1;
+    }
+
+    public static java.time.LocalDate datumSmeny(int cisloSmeny) {
+        return DATUM_PRVNI_SMENY.plusDays(Math.max(0, cisloSmeny - 1));
+    }
+
+    public java.time.LocalDate getDatumSmeny() {
+        return datumSmeny(cisloSmeny);
+    }
+
+    public int strhniZTrzbySmeny(double podil) {
+        int srazka = (int) Math.round(trzbaSmeny * Math.max(0, Math.min(1, podil)));
+        trzbaSmeny -= srazka;
+        return srazka;
     }
 
     public List<Integer> getOdemceneZbozi() {
@@ -324,19 +350,23 @@ public class StavHry {
         }
     }
 
-    public static int zakladBonusu(int cisloSmeny) {
-        return 300 + cisloSmeny * 100;
+    public static final double PODIL_VYPLATY_Z_TRZBY = 1.5;
+
+    public static int vypoctiVyplatu(int trzba, int hvezdy, double nasobicOdmen) {
+        return (int) Math.round(Math.max(0, trzba) * PODIL_VYPLATY_Z_TRZBY * nasobicBonusu(hvezdy) * nasobicOdmen);
     }
 
     public SouhrnSmeny uzavriSmenu() {
         int hvezdy = vypoctiHodnoceni(zakazniciSmeny, spokojeniSmeny, chybySmeny);
         double nasobic = nasobicBonusu(hvezdy);
-        int bonus = (int) Math.round(zakladBonusu(cisloSmeny) * nasobic);
+        int vyplata = vypoctiVyplatu(trzbaSmeny, hvezdy, getNasobicOdmen());
 
         SouhrnSmeny souhrn = new SouhrnSmeny(cisloSmeny, trzbaSmeny, cilSmeny, zakazniciSmeny,
-                spokojeniSmeny, nastvaniSmeny, chybySmeny, nejlepsiKomboSmeny, hvezdy, bonus, nasobic);
+                spokojeniSmeny, nastvaniSmeny, chybySmeny, nejlepsiKomboSmeny, hvezdy, vyplata, nasobic,
+                getNasobicOdmen());
 
-        penize += bonus;
+        penize += vyplata;
+        celkemVydelano += vyplata;
         cisloSmeny++;
         zahajNovouSmenu();
         return souhrn;
@@ -358,8 +388,8 @@ public class StavHry {
     }
 
     public static int vypoctiCilSmeny(int cisloSmeny, int level) {
-        int zaklad = 800 + (cisloSmeny - 1) * 400;
-        zaklad += (level - 1) * 150;
+        int zaklad = 600 + (cisloSmeny - 1) * 250;
+        zaklad += (level - 1) * 100;
         return Math.max(500, zaklad);
     }
 
@@ -370,7 +400,6 @@ public class StavHry {
     public boolean zaevidujNakup(int castka) {
         boolean cilBylSplnen = jeCilSmenySplnen();
         trzbaSmeny += Math.max(0, castka);
-        celkemVydelano += Math.max(0, castka);
         celkemObslouzeno++;
         if (trzbaSmeny > nejlepsiTrzbaSmeny) nejlepsiTrzbaSmeny = trzbaSmeny;
         return !cilBylSplnen && jeCilSmenySplnen();

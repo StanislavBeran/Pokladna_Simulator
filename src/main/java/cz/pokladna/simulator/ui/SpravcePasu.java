@@ -30,6 +30,11 @@ public class SpravcePasu extends JPanel {
     private PokladnaSimulator simulator;
     private int aktualniSpawnovanyZakaznik = 1;
     private int obsluhovanyZakaznik = 1;
+    private static final double SANCE_PREFEROVANEHO_ZBOZI = 0.5;
+
+    public int getObsluhovanyZakaznik() {
+        return obsluhovanyZakaznik;
+    }
 
     // Proměnné pro dělítko
     private int velikostNakupu;
@@ -164,6 +169,14 @@ public class SpravcePasu extends JPanel {
         if (dostupneZbozi.isEmpty()) {
             return zboziList.get(0);
         }
+        List<Integer> preferovane = simulator.getPreferovaneZbozi(aktualniSpawnovanyZakaznik);
+        if (!preferovane.isEmpty() && random.nextDouble() < SANCE_PREFEROVANEHO_ZBOZI) {
+            List<Zbozi> oblibene = new ArrayList<>();
+            for (Zbozi z : dostupneZbozi) {
+                if (preferovane.contains(z.id)) oblibene.add(z);
+            }
+            if (!oblibene.isEmpty()) return oblibene.get(random.nextInt(oblibene.size()));
+        }
         int nahodnyIndex = random.nextInt(dostupneZbozi.size());
         return dostupneZbozi.get(nahodnyIndex);
     }
@@ -236,7 +249,7 @@ public class SpravcePasu extends JPanel {
     }
 
     private void vygenerujDelitko() {
-        Zbozi delitkoData = new Zbozi("delitko_nakupu", -1, -1, 0, 0, 0, 1, 0, "delitko_nakupu");
+        Zbozi delitkoData = new Zbozi("delitko_nakupu", -1, -1, 0, 0, 0, 1, 0, "delitko_nakupu", false);
 
         int vyskaDelitka = sY(REF_VELIKOST_POLOZKY * 2);
         int sirkaDelitka = sX(REF_VELIKOST_POLOZKY / 2);

@@ -166,9 +166,81 @@ class StavHryTest {
         s.zaevidujNakup(200);
 
         assertEquals(2, s.getCelkemObslouzeno());
-        assertEquals(500, s.getCelkemVydelano());
+        assertEquals(0, s.getCelkemVydelano());
+        assertEquals(0, s.getPenize());
         assertEquals(500, s.getTrzbaSmeny());
         assertEquals(500, s.getNejlepsiTrzbaSmeny());
+    }
+
+    @Test
+    void penizeSeVyplatiAzNaKonciSmeny() {
+        StavHry s = new StavHry();
+        s.zahajNovouSmenu();
+        s.zaevidujZakaznikaSmeny(true, false);
+        s.zaevidujNakup(1000);
+
+        SouhrnSmeny souhrn = s.uzavriSmenu();
+
+        assertEquals(3, souhrn.hvezdy);
+        assertEquals(StavHry.vypoctiVyplatu(1000, 3, 1.0), souhrn.vyplata);
+        assertEquals(3000, souhrn.vyplata);
+        assertEquals(3000, s.getPenize());
+        assertEquals(3000, s.getCelkemVydelano());
+        assertEquals(2, s.getCisloSmeny());
+        assertEquals(0, s.getTrzbaSmeny());
+    }
+
+    @Test
+    void datumSmenyZacinaPrvnimLednem2026() {
+        assertEquals(java.time.LocalDate.of(2026, 1, 1), StavHry.datumSmeny(1));
+        assertEquals(java.time.LocalDate.of(2026, 2, 1), StavHry.datumSmeny(32));
+    }
+
+    @Test
+    void obcankaVyhodnotiVekPlatnostAFotku() {
+        java.time.LocalDate dnes = java.time.LocalDate.of(2026, 1, 1);
+        ObcanskyPrukaz ok = new ObcanskyPrukaz("A", "B", "1", java.time.LocalDate.of(2008, 1, 1),
+                java.time.LocalDate.of(2026, 1, 1), true);
+        assertTrue(ok.smiKoupit(dnes));
+        assertFalse(new ObcanskyPrukaz("A", "B", "1", java.time.LocalDate.of(2008, 1, 2),
+                java.time.LocalDate.of(2030, 1, 1), true).smiKoupit(dnes));
+        assertFalse(new ObcanskyPrukaz("A", "B", "1", java.time.LocalDate.of(2001, 1, 1),
+                java.time.LocalDate.of(2025, 12, 31), true).smiKoupit(dnes));
+        assertFalse(new ObcanskyPrukaz("A", "B", "1", java.time.LocalDate.of(2001, 1, 1),
+                java.time.LocalDate.of(2030, 1, 1), false).smiKoupit(dnes));
+    }
+
+    @Test
+    void datumyDokladuJsouZhrubaZOsmdesatiProcentSpravne() {
+        java.util.Random r = new java.util.Random(7);
+        java.time.LocalDate dnes = StavHry.datumSmeny(5);
+        int platneObcanky = 0, platneKarty = 0, pocet = 4000;
+        for (int i = 0; i < pocet; i++) {
+            ObcanskyPrukaz p = ObcanskyPrukaz.vygeneruj("A", "B", false, dnes, r);
+            if (p.jeDospely(dnes) && p.jePlatny(dnes)) platneObcanky++;
+            if (VernostniKarta.vygeneruj(dnes, r).jePlatna(dnes)) platneKarty++;
+            assertTrue(p.datumNarozeni.getYear() >= 2000 && p.datumNarozeni.getYear() <= 2012);
+            assertTrue(p.platnost.getYear() >= 2018 && p.platnost.getYear() <= 2030);
+        }
+        assertEquals(0.8, platneObcanky / (double) pocet, 0.03);
+        assertEquals(0.8, platneKarty / (double) pocet, 0.03);
+    }
+
+    @Test
+    void spatnaKontrolaStrhneCtvrtinuTrzby() {
+        StavHry s = new StavHry();
+        s.zahajNovouSmenu();
+        s.zaevidujNakup(400);
+        assertEquals(100, s.strhniZTrzbySmeny(StavHry.SRAZKA_ZA_SPATNOU_KONTROLU));
+        assertEquals(300, s.getTrzbaSmeny());
+    }
+
+    @Test
+    void platbaKartouSeOdemykaVylepsenim() {
+        StavHry s = new StavHry();
+        assertFalse(s.maPlatbuKartou());
+        assertEquals(1, s.zvysUrovenVylepseni(StavHry.Vylepseni.PLATBA_KARTOU));
+        assertTrue(s.maPlatbuKartou());
     }
 
     @Test

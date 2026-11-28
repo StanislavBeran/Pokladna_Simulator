@@ -1,75 +1,75 @@
-Citrón;1;3;30;0;0;5;2;Citron
-Banány;2;3;25;60;70;3;3;Banán
-Borůvky;3;0;60;0;0;2;5;Borůvky
-Hruška;4;3;20;50;60;5;4;Hruška
-Jablko_Zelené;5;3;15;50;60;5;1;Jablko Z.
-Jahody;6;0;50;0;0;2;2;Jahody
-Pomeranč;7;3;20;60;80;5;2;Pomeranč
-Jablko_Červené;8;3;18;50;60;5;2;Jablko Č.
-Okurka;9;2;21;80;100;4;6;Okurek
-Papriky;10;0;68;0;0;2;7;Papriky
-Rajčata;11;0;62;0;0;3;5;Rajčata
-Kaiserka_Bílá;12;1;3;0;0;5;2;Kaiserka
-Celozrná_kaiserka;13;1;4;0;0;5;3;Kaiserka Ce.
-Chleba_Šumava;14;1;46;0;0;2;1;Šumava
-Chleba_Dřevorubecký;15;1;56;0;0;2;5;Chléb D.
-Rohlík;16;1;2;0;0;6;1;Rohlík
-Rohlík_Makový;17;1;4;0;0;6;6;Rohlík M.
-Pizza_žemle;18;1;25;0;0;3;50;Žemle
-Křemešník_salám;20;0;41;0;0;2;15;Křemešník
-Poličan_salám;21;0;28;0;0;2;5;Poličan
-Vysočina_salám;22;0;32;0;0;2;8;Vysočina
-Lovecký_salám;23;0;38;0;0;2;4;Lovečák
-Anglická_slanina;24;0;48;0;0;3;3;Slanina
-Debrecínská_pečeně;25;0;36;0;0;3;2;Debrecínka
-Krůtí_šunka;26;0;42;0;0;3;1;Šunka Kr
-Kuřecí_šunka;27;0;47;0;0;2;2;Šunka Ku
-Eidam_sýr_20;28;0;36;0;0;2;1;Eidam 20
-Eidam_sýr_30;29;0;42;0;0;3;6;Eidam 30
-Eidam_sýr_uzený;30;0;49;0;0;3;12;Eidam Uze.
-Gouda_president;31;0;58;0;0;3;20;Gouda
-Grana_parmazan;32;0;160;0;0;2;25;Grana
-Cheddar;33;0;115;0;0;2;18;Cheddar
-Mozzarella;34;0;42;0;0;4;21;Mozzarella
-Kuřecí_prsa;35;0;117;0;0;2;30;Kuře Řízky
-Radegast_pivo;36;0;12;0;0;10;41;Radegast
-Tvaroháček_Vanilka;37;0;25;0;0;4;12;Tvarohák
-Jogurt_Bílý;38;0;21;0;0;4;6;Jogurt Bílý
-Máslo;39;0;46;0;0;2;1;Máslo
-Vejce_6_ks;40;0;56;0;0;2;1;Vejce 6
-Pribináček;41;0;26;0;0;4;31;Pribináček
-Termix_kakao;42;0;18;0;0;6;17;Termix
-Vejce_10_ks;43;0;74;0;0;2;24;Vejce 10
-Mléko;44;0;14;0;0;10;2;Mléko
-Smetana33;45;0;32;0;0;4;12;Smetana 33%
-Smetana_Káva;46;0;12;0;0;2;1;Smetana Káva
-Bonpari;47;0;25;0;0;2;1;Bonpari
-Brambory_malé;48;0;89;0;0;5;1;Brambory 2kg
-Brambory_velké;49;0;168;0;0;9;12;Brambory 5kg
-Fizi_candy;50;0;29;0;0;2;26;Fizi Candy
-Fizi_drink_cola;51;0;16;0;0;5;16;Fizi Drink
-Haribo_medvídc;52;0;34;0;0;9;62;Haribo Medv.
-Haribo_Pico;53;0;35;0;0;6;36;Haribo PICO
-Hašlerky;54;0;32;0;0;8;66;Hašlerky
-Hovězí_jerky;55;0;54;0;0;12;85;Jerky MrBeast
-Hovězí_mleté;56;0;112;0;0;15;69;Hovězí ml.
-Hovězí_roštěná;57;0;156;0;0;12;55;Roštěná H.
-Hovězí_stake;58;0;260;0;0;10;69;Hovězí Strip
-Kájínky;59;0;999;0;0;99;99;Kájínky
-Kuře_celé;60;0;128;0;0;6;20;Kuře Celé
-M&M;61;0;31;0;0;2;10;M&M
-Mixle_Pixle;62;0;32;0;0;6;15;Mixle Pixle
-Pedro;63;0;29;0;0;8;21;Pedro
-Vepřová_krkovice;64;0;72;0;0;12;72;Krkovice V.
-Vepřové_maso;65;0;98;0;0;15;83;Vepř. Karé
-Smetana_PIlos;66;0;35;0;0;6;12;Smetana Pilos
-Smetana_na_šlehání;67;0;41;0;0;12;42;Smetana šl.
-Bohemia_čočkové;68;0;52;0;0;4;25;Bohemia čočka
-Bohemia_Slanina;69;0;48;0;0;4;51;Bohemia slanina
-Bohemia_z_pece;70;0;51;0;0;7;61;Bohemia z pece
-Marlboro_mint;71;0;162;0;0;3;79;Marlboro mint
-Siberia_slim;72;0;149;0;0;5;81;Siberia slim
-Strážnické_Solené;73;0;42;0;0;3;46;Strážnické slané
-Terea;74;0;125;0;0;2;86;Terea
-Tortilla_Chipsy;75;0;43;0;0;5;26;Tortilla Chips
-Velo_orange;76;0;168;0;0;5;62;Velo Orange
+Citrón;1;3;30;0;0;5;2;Citron;false
+Banány;2;3;25;60;70;3;3;Banán;false
+Borůvky;3;0;60;0;0;2;5;Borůvky;false
+Hruška;4;3;20;50;60;5;4;Hruška;false
+Jablko_Zelené;5;3;15;50;60;5;1;Jablko Z.;false
+Jahody;6;0;50;0;0;2;2;Jahody;false
+Pomeranč;7;3;20;60;80;5;2;Pomeranč;false
+Jablko_Červené;8;3;18;50;60;5;2;Jablko Č.;false
+Okurka;9;2;21;80;100;4;6;Okurek;false
+Papriky;10;0;68;0;0;2;7;Papriky;false
+Rajčata;11;0;62;0;0;3;5;Rajčata;false
+Kaiserka_Bílá;12;1;3;0;0;5;2;Kaiserka;false
+Celozrná_kaiserka;13;1;4;0;0;5;3;Kaiserka Ce.;false
+Chleba_Šumava;14;1;46;0;0;2;1;Šumava;false
+Chleba_Dřevorubecký;15;1;56;0;0;2;5;Chléb D.;false
+Rohlík;16;1;2;0;0;6;1;Rohlík;false
+Rohlík_Makový;17;1;4;0;0;6;6;Rohlík M.;false
+Pizza_žemle;18;1;25;0;0;3;50;Žemle;false
+Křemešník_salám;20;0;41;0;0;2;15;Křemešník;false
+Poličan_salám;21;0;28;0;0;2;5;Poličan;false
+Vysočina_salám;22;0;32;0;0;2;8;Vysočina;false
+Lovecký_salám;23;0;38;0;0;2;4;Lovečák;false
+Anglická_slanina;24;0;48;0;0;3;3;Slanina;false
+Debrecínská_pečeně;25;0;36;0;0;3;2;Debrecínka;false
+Krůtí_šunka;26;0;42;0;0;3;1;Šunka Kr;false
+Kuřecí_šunka;27;0;47;0;0;2;2;Šunka Ku;false
+Eidam_sýr_20;28;0;36;0;0;2;1;Eidam 20;false
+Eidam_sýr_30;29;0;42;0;0;3;6;Eidam 30;false
+Eidam_sýr_uzený;30;0;49;0;0;3;12;Eidam Uze.;false
+Gouda_president;31;0;58;0;0;3;20;Gouda;false
+Grana_parmazan;32;0;160;0;0;2;25;Grana;false
+Cheddar;33;0;115;0;0;2;18;Cheddar;false
+Mozzarella;34;0;42;0;0;4;21;Mozzarella;false
+Kuřecí_prsa;35;0;117;0;0;2;30;Kuře Řízky;false
+Radegast_pivo;36;0;12;0;0;10;41;Radegast;true
+Tvaroháček_Vanilka;37;0;25;0;0;4;12;Tvarohák;false
+Jogurt_Bílý;38;0;21;0;0;4;6;Jogurt Bílý;false
+Máslo;39;0;46;0;0;2;1;Máslo;false
+Vejce_6_ks;40;0;56;0;0;2;1;Vejce 6;false
+Pribináček;41;0;26;0;0;4;31;Pribináček;false
+Termix_kakao;42;0;18;0;0;6;17;Termix;false
+Vejce_10_ks;43;0;74;0;0;2;24;Vejce 10;false
+Mléko;44;0;14;0;0;10;2;Mléko;false
+Smetana33;45;0;32;0;0;4;12;Smetana 33%;false
+Smetana_Káva;46;0;12;0;0;2;1;Smetana Káva;false
+Bonpari;47;0;25;0;0;2;1;Bonpari;false
+Brambory_malé;48;0;89;0;0;5;1;Brambory 2kg;false
+Brambory_velké;49;0;168;0;0;9;12;Brambory 5kg;false
+Fizi_candy;50;0;29;0;0;2;26;Fizi Candy;false
+Fizi_drink_cola;51;0;16;0;0;5;16;Fizi Drink;false
+Haribo_medvídc;52;0;34;0;0;9;62;Haribo Medv.;false
+Haribo_Pico;53;0;35;0;0;6;36;Haribo PICO;false
+Hašlerky;54;0;32;0;0;8;66;Hašlerky;false
+Hovězí_jerky;55;0;54;0;0;12;85;Jerky MrBeast;false
+Hovězí_mleté;56;0;112;0;0;15;69;Hovězí ml.;false
+Hovězí_roštěná;57;0;156;0;0;12;55;Roštěná H.;false
+Hovězí_stake;58;0;260;0;0;10;69;Hovězí Strip;false
+Kájínky;59;0;999;0;0;99;99;Kájínky;false
+Kuře_celé;60;0;128;0;0;6;20;Kuře Celé;false
+M&M;61;0;31;0;0;2;10;M&M;false
+Mixle_Pixle;62;0;32;0;0;6;15;Mixle Pixle;false
+Pedro;63;0;29;0;0;8;21;Pedro;false
+Vepřová_krkovice;64;0;72;0;0;12;72;Krkovice V.;false
+Vepřové_maso;65;0;98;0;0;15;83;Vepř. Karé;false
+Smetana_PIlos;66;0;35;0;0;6;12;Smetana Pilos;false
+Smetana_na_šlehání;67;0;41;0;0;12;42;Smetana šl.;false
+Bohemia_čočkové;68;0;52;0;0;4;25;Bohemia čočka;false
+Bohemia_Slanina;69;0;48;0;0;4;51;Bohemia slanina;false
+Bohemia_z_pece;70;0;51;0;0;7;61;Bohemia z pece;false
+Marlboro_mint;71;0;162;0;0;3;79;Marlboro mint;true
+Siberia_slim;72;0;149;0;0;5;81;Siberia slim;true
+Strážnické_Solené;73;0;42;0;0;3;46;Strážnické slané;false
+Terea;74;0;125;0;0;2;86;Terea;true
+Tortilla_Chipsy;75;0;43;0;0;5;26;Tortilla Chips;false
+Velo_orange;76;0;168;0;0;5;62;Velo Orange;true

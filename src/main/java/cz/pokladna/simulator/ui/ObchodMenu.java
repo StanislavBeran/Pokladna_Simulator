@@ -18,6 +18,7 @@ public class ObchodMenu extends JPanel {
     private static final Font FONT_NAZEV = new Font("Segoe UI", Font.BOLD, 15);
     private static final Font FONT_MALY = new Font("Segoe UI", Font.PLAIN, 12);
     private static final Font FONT_TLACITKO = new Font("Segoe UI", Font.BOLD, 13);
+    private static final Font FONT_FILTR = new Font("Segoe UI", Font.BOLD, 12);
     private static final int VYSKA_KARTY = 272;
 
     private static final String[][] HUDBA = {
@@ -36,6 +37,21 @@ public class ObchodMenu extends JPanel {
     private final JComponent stitekPenez;
     private final JScrollPane scroll;
     private final List<JButton> zalozky = new ArrayList<>();
+    private final List<JButton> filtry = new ArrayList<>();
+    private final JPanel radaFiltru;
+    private final JComponent vysvetlivkaDospele;
+    private FiltrZbozi filtr = FiltrZbozi.VSE;
+
+    private enum FiltrZbozi {
+        VSE("Vše"), DOSTUPNE("Co můžu koupit"), POTRAVINY("Potraviny"), OVOCE("Ovoce"),
+        DOSPELE("Pro dospělé"), OSTATNI("Ostatní");
+
+        final String popis;
+
+        FiltrZbozi(String popis) {
+            this.popis = popis;
+        }
+    }
 
     public ObchodMenu(PokladnaSimulator simulator) {
         this.simulator = simulator;
@@ -103,10 +119,26 @@ public class ObchodMenu extends JPanel {
         radaZalozek.add(vytvorZalozku("Vylepšení", 2));
         radaZalozek.add(vytvorZalozku("Hudba", 3));
 
+        radaFiltru = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        radaFiltru.setOpaque(false);
+        for (FiltrZbozi f : FiltrZbozi.values()) radaFiltru.add(vytvorFiltr(f));
+
+        vysvetlivkaDospele = vytvorVysvetlivku(
+                "Zboží pro dospělé vydělá do tržby dvojnásobek své ceny. Před placením ale musíš zkontrolovat "
+                        + "občanku: fotka musí patřit zákazníkovi, k dnešnímu datu (pod penězi) mu musí být 18 let "
+                        + "a doklad musí být platný. Za špatné rozhodnutí přijdeš o 25 % tržby směny.");
+        vysvetlivkaDospele.setVisible(false);
+
+        JPanel ovladani = new JPanel(new BorderLayout(0, 10));
+        ovladani.setOpaque(false);
+        ovladani.add(radaZalozek, BorderLayout.NORTH);
+        ovladani.add(radaFiltru, BorderLayout.CENTER);
+        ovladani.add(vysvetlivkaDospele, BorderLayout.SOUTH);
+
         JPanel sever = new JPanel(new BorderLayout(0, 16));
         sever.setOpaque(false);
         sever.add(hlavicka, BorderLayout.NORTH);
-        sever.add(radaZalozek, BorderLayout.SOUTH);
+        sever.add(ovladani, BorderLayout.SOUTH);
         okno.add(sever, BorderLayout.NORTH);
 
         seznam = new Vzhled.Seznam(new GridLayout(0, 4, 12, 12));
@@ -169,11 +201,92 @@ public class ObchodMenu extends JPanel {
     }
 
     private JButton vytvorZalozku(String text, int idKategorie) {
+        JButton btn = pilulka(text, () -> aktualniKategorie == idKategorie, FONT_ZALOZKA);
+        btn.setPreferredSize(new Dimension(130, 36));
+        btn.addActionListener(e -> {
+            if (aktualniKategorie == idKategorie) return;
+            aktualniKategorie = idKategorie;
+            aktualizujNabidku();
+            for (JButton z : zalozky) z.repaint();
+        });
+        zalozky.add(btn);
+        return btn;
+    }
+
+    private JButton vytvorFiltr(FiltrZbozi f) {
+        JButton btn = pilulka(f.popis, () -> filtr == f, FONT_FILTR);
+        btn.setPreferredSize(new Dimension(getFontMetrics(FONT_FILTR).stringWidth(f.popis) + 28, 28));
+        btn.addActionListener(e -> {
+            if (filtr == f) return;
+            filtr = f;
+            aktualizujNabidku();
+            scroll.getVerticalScrollBar().setValue(0);
+            for (JButton b : filtry) b.repaint();
+        });
+        filtry.add(btn);
+        return btn;
+    }
+
+    private JComponent vytvorVysvetlivku(String text) {
+        return new JComponent() {
+            private final Font fontTitulek = new Font("Segoe UI", Font.BOLD, 13);
+
+            private int sirkaTextu(int w) {
+                return Math.max(100, w - 64);
+            }
+
+            @Override
+            public Dimension getPreferredSize() {
+                Container rodic = getParent();
+                int w = rodic != null && rodic.getWidth() > 0 ? rodic.getWidth() : 900;
+                FontMetrics fm = getFontMetrics(FONT_MALY);
+                int radky = Vzhled.zalom(text, fm, sirkaTextu(w)).size();
+                return new Dimension(w, 20 + getFontMetrics(fontTitulek).getHeight() + radky * fm.getHeight());
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = Vzhled.vyhlazene(g);
+                int w = getWidth(), h = getHeight();
+                g2.setColor(new Color(255, 200, 40, 22));
+                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
+                g2.setColor(new Color(255, 200, 40, 90));
+                g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 14, 14));
+
+                int d = 30;
+                g2.setColor(Vzhled.CERVENA);
+                g2.fill(new Ellipse2D.Float(14, (h - d) / 2f, d, d));
+                g2.setColor(Color.WHITE);
+                Font fontOdznaku = new Font("Segoe UI", Font.BOLD, 11);
+                FontMetrics fmO = g2.getFontMetrics(fontOdznaku);
+                g2.setFont(fontOdznaku);
+                g2.drawString("18+", 14 + (d - fmO.stringWidth("18+")) / 2, (h + fmO.getAscent() - fmO.getDescent()) / 2);
+
+                FontMetrics fmT = g2.getFontMetrics(fontTitulek);
+                int y = 10 + fmT.getAscent();
+                g2.setFont(fontTitulek);
+                g2.setColor(Vzhled.ZLATA);
+                g2.drawString("Dvojnásobná tržba · kontrola věku", 56, y);
+
+                g2.setFont(FONT_MALY);
+                g2.setColor(Vzhled.TEXT);
+                FontMetrics fm = g2.getFontMetrics();
+                y += fmT.getDescent();
+                for (String radek : Vzhled.zalom(text, fm, sirkaTextu(w))) {
+                    y += fm.getHeight();
+                    g2.drawString(radek, 56, y);
+                }
+                g2.dispose();
+            }
+        };
+    }
+
+    private JButton pilulka(String text, java.util.function.BooleanSupplier jeAktivni, Font font) {
         JButton btn = new JButton(text) {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = Vzhled.vyhlazene(g);
-                boolean aktivni = aktualniKategorie == idKategorie;
+                boolean aktivni = jeAktivni.getAsBoolean();
                 int w = getWidth(), h = getHeight();
                 g2.setColor(aktivni ? Vzhled.AKCENT : getModel().isRollover() ? Vzhled.PANEL_HOVER : Vzhled.PANEL);
                 g2.fill(new RoundRectangle2D.Float(0, 0, w, h, h, h));
@@ -189,16 +302,8 @@ public class ObchodMenu extends JPanel {
         btn.setFocusPainted(false);
         btn.setFocusable(false);
         btn.setRolloverEnabled(true);
-        btn.setFont(FONT_ZALOZKA);
+        btn.setFont(font);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setPreferredSize(new Dimension(130, 36));
-        btn.addActionListener(e -> {
-            if (aktualniKategorie == idKategorie) return;
-            aktualniKategorie = idKategorie;
-            aktualizujNabidku();
-            for (JButton z : zalozky) z.repaint();
-        });
-        zalozky.add(btn);
         return btn;
     }
 
@@ -207,14 +312,27 @@ public class ObchodMenu extends JPanel {
     public void aktualizujNabidku() {
         seznam.removeAll();
         seznam.setLayout(new GridLayout(0, 4, 12, 12));
+        boolean zobrazitFiltry = aktualniKategorie == 1;
+        boolean zobrazitVysvetlivku = zobrazitFiltry && filtr == FiltrZbozi.DOSPELE;
+        if (radaFiltru.isVisible() != zobrazitFiltry || vysvetlivkaDospele.isVisible() != zobrazitVysvetlivku) {
+            radaFiltru.setVisible(zobrazitFiltry);
+            vysvetlivkaDospele.setVisible(zobrazitVysvetlivku);
+            revalidate();
+        }
 
         if (aktualniKategorie == 1) {
             List<Zbozi> zbozi = simulator.getZboziList();
+            int pocet = 0;
             if (zbozi != null) {
                 List<Zbozi> serazene = new ArrayList<>(zbozi);
                 serazene.sort((a, b) -> Integer.compare(a.lvlOdemknuti, b.lvlOdemknuti));
-                for (Zbozi z : serazene) seznam.add(kartaZbozi(z));
+                for (Zbozi z : serazene) {
+                    if (!odpovidaFiltru(z)) continue;
+                    seznam.add(kartaZbozi(z));
+                    pocet++;
+                }
             }
+            if (pocet == 0) zobrazPrazdnouNabidku();
         } else if (aktualniKategorie == 2) {
             for (StavHry.Vylepseni v : StavHry.Vylepseni.values()) seznam.add(kartaVylepseni(v));
         } else {
@@ -225,6 +343,38 @@ public class ObchodMenu extends JPanel {
         seznam.repaint();
         stitekPenez.revalidate();
         stitekPenez.repaint();
+    }
+
+    private boolean odpovidaFiltru(Zbozi z) {
+        switch (filtr) {
+            case DOSTUPNE:
+                return !simulator.getOdemceneZbozi().contains(z.id)
+                        && simulator.getCisloSmeny() >= z.lvlOdemknuti
+                        && simulator.getAktualniPenize() >= vypocitejCenuOdemknuti(z);
+            case POTRAVINY:
+                return z.typ == TypZbozi.KUSOVE.getKod() || z.typ == TypZbozi.PECIVO.getKod()
+                        || z.typ == TypZbozi.ZELENINA.getKod();
+            case OVOCE:
+                return z.typ == TypZbozi.OVOCE.getKod();
+            case OSTATNI:
+                return z.typ == TypZbozi.OSTATNI.getKod();
+            case DOSPELE:
+                return z.kontrolaVeku;
+            default:
+                return true;
+        }
+    }
+
+    private void zobrazPrazdnouNabidku() {
+        seznam.setLayout(new BorderLayout());
+        String text = filtr == FiltrZbozi.DOSTUPNE
+                ? "Teď si nemůžeš nic koupit. Dokonči směnu a dostaneš výplatu."
+                : "V této kategorii zatím není žádné zboží.";
+        JLabel prazdno = new JLabel(text, SwingConstants.CENTER);
+        prazdno.setFont(FONT_PODNADPIS);
+        prazdno.setForeground(Vzhled.TEXT_TLUMENY);
+        prazdno.setBorder(BorderFactory.createEmptyBorder(60, 0, 60, 0));
+        seznam.add(prazdno, BorderLayout.NORTH);
     }
 
     private JComponent kartaZbozi(Zbozi z) {
@@ -246,8 +396,8 @@ public class ObchodMenu extends JPanel {
             aktualizujNabidku();
         });
 
-        String odznak = vlastni ? "VLASTNÍŠ" : zamceno ? "OD SMĚNY " + z.lvlOdemknuti : null;
-        Color barvaOdznaku = vlastni ? Vzhled.ZELENA : Vzhled.PANEL_HOVER;
+        String odznak = vlastni ? "VLASTNÍŠ" : zamceno ? "OD SMĚNY " + z.lvlOdemknuti : z.kontrolaVeku ? "18+ · TRŽBA ×2" : null;
+        Color barvaOdznaku = vlastni ? Vzhled.ZELENA : zamceno ? Vzhled.PANEL_HOVER : Vzhled.CERVENA;
         Image obrazek = nactiObrazek("/zboziObrazky/" + z.nazev + ".png", 72, !vlastni);
         return sestavKartu(obrazek, null, odznak, barvaOdznaku,
                 z.nazev.replace('_', ' '), null, radky, null, -1, -1, akce, zamceno);
@@ -450,6 +600,8 @@ public class ObchodMenu extends JPanel {
             case BONUS_ODMEN: return "★";
             case TRPELIVOST: return "☺";
             case AUTO_SKEN_KUSOVE: return "⚙";
+            case PLATBA_KARTOU: return "▤";
+            case VERNOSTNI_KARTY: return "♥";
             default: return "✦";
         }
     }
@@ -460,6 +612,8 @@ public class ObchodMenu extends JPanel {
             case BONUS_ODMEN: return "Věrnostní program";
             case TRPELIVOST: return "Příjemné prostředí";
             case AUTO_SKEN_KUSOVE: return "Chytré kódy";
+            case PLATBA_KARTOU: return "Platební terminál";
+            case VERNOSTNI_KARTY: return "Věrnostní karty";
             default: return v.name();
         }
     }
@@ -467,7 +621,9 @@ public class ObchodMenu extends JPanel {
     private String popisVylepseni(StavHry.Vylepseni v) {
         switch (v) {
             case RYCHLOST_PASU: return "Zrychlí pás, zkrátí čekání na další zboží a urychlí úklid.";
-            case BONUS_ODMEN: return "Víc peněz za každý nákup (+15 % za úroveň).";
+            case BONUS_ODMEN: return "Vyšší výplata na konci směny (+15 % za úroveň).";
+            case PLATBA_KARTOU: return "Zákazníci můžou platit kartou. Stačí kliknout na terminál, bez vracení peněz.";
+            case VERNOSTNI_KARTY: return "Zákazníci ukazují věrnostní karty. Správná kontrola +20 % tržby nákupu, chyba −50 %.";
             case TRPELIVOST: return "Zákazníci vydrží déle v klidu (+30 % trpělivosti za úroveň).";
             case AUTO_SKEN_KUSOVE: return "Zboží s čárovým kódem se odbaví samo, bez klikání.";
             default: return "";
@@ -480,6 +636,8 @@ public class ObchodMenu extends JPanel {
             case BONUS_ODMEN: return 4000 * (uroven + 1);
             case TRPELIVOST: return 3500 * (uroven + 1);
             case AUTO_SKEN_KUSOVE: return 10000;
+            case PLATBA_KARTOU: return 6000;
+            case VERNOSTNI_KARTY: return 8000;
             default: return 5000 * (uroven + 1);
         }
     }

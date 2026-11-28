@@ -1,5 +1,8 @@
 package cz.pokladna.simulator.ui;
 
+import cz.pokladna.simulator.io.SpravceSouboru;
+import cz.pokladna.simulator.model.ProfilZakaznika;
+
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
@@ -9,6 +12,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.DoubleSupplier;
 
@@ -38,7 +42,14 @@ public class ZakaznikPanel extends JPanel {
         }
     }
 
+    private static final long PRODLEVA_PRVNI_ZPRAVY_MS = 400;
+    private static final long PRODLEVA_ZPRAV_MS = 1700;
+
     private final List<Zprava> chat = new ArrayList<>();
+    private final List<Zprava> frontaZprav = new ArrayList<>();
+    private final Map<Integer, ProfilZakaznika> profily;
+    private long casDalsiZpravy = 0;
+    private int dalsiIndex = -1;
 
     private final DoubleSupplier zdrojSpokojenosti;
     private final BufferedImage ramec;
@@ -57,6 +68,7 @@ public class ZakaznikPanel extends JPanel {
         this.zdrojSpokojenosti = zdrojSpokojenosti;
         setOpaque(false);
         ramec = nacti("/zakaznikUI.png");
+        profily = SpravceSouboru.nactiProfilyZakazniku();
         for (int i = 1; i <= MAX_ZAKAZNIKU; i++) {
             BufferedImage img = nacti("/zakaznici/zakaznik" + i + ".png");
             if (img == null) break;
@@ -94,13 +106,41 @@ public class ZakaznikPanel extends JPanel {
 
     public void vycistiChat() {
         chat.clear();
+        frontaZprav.clear();
         repaint();
     }
 
-    public void novyZakaznik() {
-        chat.clear();
-        repaint();
+    public int getAktualniIndex() {
+        return aktualni >= 0 ? aktualni : dalsiIndex;
+    }
+
+    public int getPocetZakazniku() {
+        return zakaznici.size();
+    }
+
+    public BufferedImage getFotka(int index) {
+        return (index >= 0 && index < zakaznici.size()) ? zakaznici.get(index) : null;
+    }
+
+    public ProfilZakaznika getProfil(int index) {
+        ProfilZakaznika p = profily.get(index + 1);
+        return p != null ? p : new ProfilZakaznika(index + 1);
+    }
+
+    public int nahodnyIndexMimo(int vynechat) {
+        if (zakaznici.isEmpty()) return -1;
+        if (zakaznici.size() == 1) return 0;
+        int novy;
+        do {
+            novy = nahoda.nextInt(zakaznici.size());
+        } while (novy == vynechat);
+        return novy;
+    }
+
+    public void novyZakaznik(int index) {
+        vycistiChat();
         if (zakaznici.isEmpty()) return;
+        dalsiIndex = (index >= 0 && index < zakaznici.size()) ? index : nahodnyIndexMimo(aktualni);
         if (faze == Faze.PRAZDNO) {
             prijdeDalsi();
         } else {
@@ -115,23 +155,41 @@ public class ZakaznikPanel extends JPanel {
         cekaDalsi = false;
         aktualni = -1;
         zobrazenaSpokojenost = 1.0;
-        chat.clear();
-        repaint();
+        vycistiChat();
     }
 
     private void prijdeDalsi() {
-        int novy;
-        if (zakaznici.size() == 1) {
-            novy = 0;
-        } else {
-            do {
-                novy = nahoda.nextInt(zakaznici.size());
-            } while (novy == aktualni);
-        }
-        aktualni = novy;
+        aktualni = dalsiIndex;
         prechod = 0f;
         faze = Faze.PRICHOD;
         zobrazenaSpokojenost = 1.0;
+    }
+
+    private void zahajKonverzaci() {
+        frontaZprav.clear();
+        List<String> moznosti = getProfil(aktualni).konverzace;
+        if (moznosti.isEmpty()) return;
+        for (String replika : moznosti.get(nahoda.nextInt(moznosti.size())).split("\\|")) {
+            String r = replika.trim();
+            if (r.isEmpty()) continue;
+            boolean odZakaznika = true;
+            if (r.length() >= 2 && r.charAt(1) == ':' && (r.charAt(0) == 'Z' || r.charAt(0) == 'P'
+                    || r.charAt(0) == 'z' || r.charAt(0) == 'p')) {
+                odZakaznika = Character.toUpperCase(r.charAt(0)) == 'Z';
+                r = r.substring(2).trim();
+            }
+            if (!r.isEmpty()) frontaZprav.add(new Zprava(r, odZakaznika));
+        }
+        casDalsiZpravy = System.currentTimeMillis() + PRODLEVA_PRVNI_ZPRAVY_MS;
+    }
+
+    private boolean dalsiZprava() {
+        if (frontaZprav.isEmpty() || faze != Faze.STOJI) return false;
+        if (System.currentTimeMillis() < casDalsiZpravy) return false;
+        Zprava z = frontaZprav.remove(0);
+        pridejZpravu(z.text, z.odZakaznika);
+        casDalsiZpravy = System.currentTimeMillis() + PRODLEVA_ZPRAV_MS;
+        return true;
     }
 
     private void krok() {
@@ -140,7 +198,10 @@ public class ZakaznikPanel extends JPanel {
 
         if (faze == Faze.PRICHOD) {
             prechod = Math.min(1f, prechod + KROK_ANIMACE);
-            if (prechod >= 1f) faze = Faze.STOJI;
+            if (prechod >= 1f) {
+                faze = Faze.STOJI;
+                zahajKonverzaci();
+            }
             zmena = true;
         } else if (faze == Faze.ODCHOD) {
             prechod = Math.max(0f, prechod - KROK_ANIMACE);
@@ -154,6 +215,8 @@ public class ZakaznikPanel extends JPanel {
             }
             zmena = true;
         }
+
+        if (dalsiZprava()) zmena = true;
 
         double cil = (faze == Faze.PRAZDNO) ? 1.0 : zdrojSpokojenosti.getAsDouble();
         double rozdil = cil - zobrazenaSpokojenost;

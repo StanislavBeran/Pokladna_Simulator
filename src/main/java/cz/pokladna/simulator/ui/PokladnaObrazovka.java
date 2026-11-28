@@ -713,6 +713,26 @@ public class PokladnaObrazovka extends JPanel {
         return celkem;
     }
 
+    public boolean obsahujeZboziProDospele() {
+        for (Zbozi z : polozkyNaUctence) {
+            if (z.kontrolaVeku) return true;
+        }
+        return false;
+    }
+
+    public int getCenaZboziProDospele() {
+        int celkem = 0;
+        for (Zbozi z : polozkyNaUctence) {
+            if (z.kontrolaVeku) celkem += cenaPolozky(z);
+        }
+        return celkem;
+    }
+
+    public void odeberZboziProDospele() {
+        polozkyNaUctence.removeIf(z -> z.kontrolaVeku);
+        obnovUctenku();
+    }
+
     public void vycistiUctenku() {
         polozkyNaUctence.clear();
         zobrazovatPlatbu = false;

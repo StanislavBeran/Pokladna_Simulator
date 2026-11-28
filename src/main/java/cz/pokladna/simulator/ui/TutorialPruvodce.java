@@ -12,13 +12,12 @@ import java.util.List;
 
 public class TutorialPruvodce extends JPanel {
 
-    public enum Krok { SMENY, PENIZE, ZBOZI_NA_PASE, KOD, DELITKO, KARTA, DALSI_ZAKAZNIK, HOTOVE, KONEC, HOTOVO }
+    public enum Krok { SMENY, PENIZE, ZBOZI_NA_PASE, KOD, DELITKO, HOTOVE, KONEC, HOTOVO }
 
     public interface Cile {
         Rectangle smenaLista();
         Rectangle penize();
         Rectangle obrazovkaPokladny();
-        Rectangle terminal();
         Rectangle platidla();
         Rectangle polozkaNaPase();
         Rectangle delitko();
@@ -40,7 +39,6 @@ public class TutorialPruvodce extends JPanel {
     private String text = "";
     private List<String> radky = new ArrayList<>();
     private Rectangle bublina = new Rectangle();
-    private int zahajenePlatby = 0;
 
     public TutorialPruvodce(Cile cile, Runnable naKonec) {
         this.cile = cile;
@@ -60,7 +58,6 @@ public class TutorialPruvodce extends JPanel {
     }
 
     public void spust() {
-        zahajenePlatby = 0;
         setVisible(true);
         animace.start();
         nastavKrok(Krok.SMENY);
@@ -103,13 +100,6 @@ public class TutorialPruvodce extends JPanel {
         return krok == Krok.ZBOZI_NA_PASE;
     }
 
-    public Boolean vynucenaPlatbaKartou() {
-        if (!jeAktivni()) return null;
-        if (zahajenePlatby == 0) return Boolean.TRUE;
-        if (zahajenePlatby == 1) return Boolean.FALSE;
-        return null;
-    }
-
     public void polozkaNaScanneru(Zbozi z, int pocetKusu, int vaha) {
         if (krok != Krok.ZBOZI_NA_PASE) return;
         String nazev = z.nazev.replace('_', ' ');
@@ -129,35 +119,23 @@ public class TutorialPruvodce extends JPanel {
         if (krok == Krok.KOD) nastavKrok(Krok.DELITKO);
     }
 
-    public void platbaZahajena(boolean kartou, int castka, int vratit) {
-        zahajenePlatby++;
-        if (krok != Krok.DELITKO && krok != Krok.DALSI_ZAKAZNIK) return;
-        if (kartou) {
-            nastavKrok(Krok.KARTA, "Zákazník platí kartou částku " + castka
-                    + " Kč. Klikni na platební terminál, který je zvýrazněný.");
-        } else {
-            nastavKrok(Krok.HOTOVE, "Zákazník platí hotově a dal ti víc, než nákup stojí. Vrať mu " + vratit
-                    + " Kč: klikej na bankovky a mince u kasy, dokud součet přesně nesedí. "
-                    + "Kolik už jsi vrátil, vidíš na účtence. Když vrátíš moc, začneš znovu.");
-        }
+    public void platbaZahajena(int vratit) {
+        if (krok != Krok.DELITKO) return;
+        nastavKrok(Krok.HOTOVE, "Zákazník platí hotově a dal ti víc, než nákup stojí. Vrať mu " + vratit
+                + " Kč: klikej na bankovky a mince u kasy, dokud součet přesně nesedí. "
+                + "Kolik už jsi vrátil, vidíš na účtence. Když vrátíš moc, začneš znovu.");
     }
 
     public void platbaDokoncena() {
-        if (krok == Krok.KARTA) nastavKrok(Krok.DALSI_ZAKAZNIK);
-        else if (krok == Krok.HOTOVE) nastavKrok(Krok.KONEC);
+        if (krok == Krok.HOTOVE) nastavKrok(Krok.KONEC);
     }
 
     public void zakaznikResetovan() {
         switch (krok) {
             case KOD:
             case DELITKO:
-            case KARTA:
-                zahajenePlatby = 0;
-                nastavKrok(Krok.ZBOZI_NA_PASE);
-                break;
             case HOTOVE:
-                zahajenePlatby = 1;
-                nastavKrok(Krok.DALSI_ZAKAZNIK);
+                nastavKrok(Krok.ZBOZI_NA_PASE);
                 break;
             default:
                 break;
@@ -187,7 +165,8 @@ public class TutorialPruvodce extends JPanel {
                 break;
             case PENIZE:
                 obsah("Peníze",
-                        "Tady vidíš své peníze. Dostaneš je za obsloužené zákazníky. Utrácej je v Obchodě "
+                        "Tady vidíš své peníze. Tržba z nákupů jde do kasy obchodu, ty dostaneš výplatu "
+                                + "až za dokončenou směnu. Čím lepší hodnocení, tím vyšší výplata. Utrácej ji v Obchodě "
                                 + "(tlačítko na obrazovce pokladny): koupíš nové zboží, vylepšení pokladny a hudbu.",
                         "Rozumím");
                 break;
@@ -206,21 +185,15 @@ public class TutorialPruvodce extends JPanel {
                                 + "a zákazník bude platit.",
                         null);
                 break;
-            case KARTA:
-                obsah("Platba kartou", vlastniText, null);
-                break;
-            case DALSI_ZAKAZNIK:
-                obsah("Výborně",
-                        "Další zákazník, postup už znáš. Tip: MEZERNÍK posílá zboží na scanner "
-                                + "a čísla s Enterem můžeš psát rovnou z klávesnice.",
-                        null);
-                break;
             case HOTOVE:
                 obsah("Platba hotově", vlastniText, null);
                 break;
             case KONEC:
                 obsah("Hotovo",
-                        "Teď už zvládáš celý postup. Plň cíl směny, vydělávej a nakupuj vylepšení. Hodně štěstí!",
+                        "Teď už zvládáš celý postup. Plň cíl směny a na jejím konci dostaneš výplatu. "
+                                + "Tip: MEZERNÍK posílá zboží na scanner a čísla s Enterem můžeš psát rovnou "
+                                + "z klávesnice. Placení kartou si odemkneš ve vylepšeních. U zboží pro dospělé "
+                                + "zkontroluj občanku podle data pod penězi. Hodně štěstí!",
                         "Jdeme na to");
                 break;
             default:
@@ -296,7 +269,6 @@ public class TutorialPruvodce extends JPanel {
             case ZBOZI_NA_PASE: return cile.polozkaNaPase();
             case KOD: return cile.obrazovkaPokladny();
             case DELITKO: return cile.delitko();
-            case KARTA: return cile.terminal();
             case HOTOVE: return cile.platidla();
             default: return null;
         }

@@ -1,12 +1,16 @@
 package cz.pokladna.simulator.io;
 
+import cz.pokladna.simulator.model.ProfilZakaznika;
+import cz.pokladna.simulator.model.TypZbozi;
 import cz.pokladna.simulator.model.UlozenaHra;
 import cz.pokladna.simulator.model.Zbozi;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SpravceSouboru {
 
@@ -211,6 +215,73 @@ public class SpravceSouboru {
         }
     }
 
+    public static Map<Integer, ProfilZakaznika> nactiProfilyZakazniku() {
+        File diskovyOverride = new File("src/main/resources/zakaznici/zakaznici.txt");
+        if (diskovyOverride.exists() && diskovyOverride.length() > 0) {
+            return nactiProfilyZeStreamu(() -> new FileInputStream(diskovyOverride), diskovyOverride.getPath());
+        }
+        InputStream is = SpravceSouboru.class.getResourceAsStream("/zakaznici/zakaznici.txt");
+        if (is == null) {
+            System.err.println("Soubor zakaznici/zakaznici.txt nebyl nalezen, zákazníci budou bez profilu.");
+            return new HashMap<>();
+        }
+        return nactiProfilyZeStreamu(() -> is, "classpath:/zakaznici/zakaznici.txt");
+    }
+
+    private static Map<Integer, ProfilZakaznika> nactiProfilyZeStreamu(DodavatelStreamu dodavatel, String popisZdroje) {
+        Map<Integer, ProfilZakaznika> profily = new HashMap<>();
+        ProfilZakaznika aktualni = null;
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(dodavatel.otevri(), StandardCharsets.UTF_8))) {
+            String radek;
+            while ((radek = br.readLine()) != null) {
+                radek = radek.replace("\uFEFF", "").trim();
+                if (radek.isEmpty() || radek.startsWith("#")) continue;
+
+                if (radek.startsWith("[") && radek.endsWith("]")) {
+                    try {
+                        int id = Integer.parseInt(radek.substring(1, radek.length() - 1).trim());
+                        aktualni = new ProfilZakaznika(id);
+                        profily.put(id, aktualni);
+                    } catch (NumberFormatException e) {
+                        System.err.println("Neplatné číslo zákazníka (" + popisZdroje + "): " + radek);
+                        aktualni = null;
+                    }
+                    continue;
+                }
+
+                int rovnitko = radek.indexOf('=');
+                if (aktualni == null || rovnitko < 0) continue;
+                String klic = radek.substring(0, rovnitko).trim().toLowerCase();
+                String hodnota = radek.substring(rovnitko + 1).trim();
+
+                if (klic.equals("jmeno")) {
+                    aktualni.jmeno = hodnota;
+                } else if (klic.equals("prijmeni")) {
+                    aktualni.prijmeni = hodnota;
+                } else if (klic.equals("datumnarozeni")) {
+                    aktualni.datumNarozeni = hodnota;
+                } else if (klic.equals("dospely")) {
+                    aktualni.dospely = Boolean.parseBoolean(hodnota);
+                } else if (klic.equals("preferovanenakupy")) {
+                    for (String id : hodnota.split(",")) {
+                        if (id.trim().isEmpty()) continue;
+                        try {
+                            aktualni.preferovaneNakupy.add(Integer.parseInt(id.trim()));
+                        } catch (NumberFormatException e) {
+                            System.err.println("Neplatné ID zboží u zákazníka " + aktualni.id + ": " + id.trim());
+                        }
+                    }
+                } else if (klic.startsWith("konverzace")) {
+                    aktualni.pridejKonverzaci(hodnota);
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Chyba při čtení zákazníků (" + popisZdroje + "): " + e.getMessage());
+        }
+        return profily;
+    }
+
     public static List<Zbozi> nactiZbozi() {
         File diskovyOverride = new File("src/main/resources/zbozi.txt");
         if (diskovyOverride.exists() && diskovyOverride.length() > 0) {
@@ -242,16 +313,20 @@ public class SpravceSouboru {
                 if (radek.contains(";")) {
                     String[] slova = radek.split(";");
                     if (slova.length >= 9) {
+                        int typ = Integer.parseInt(slova[2].trim());
+                        int cena = (int) Math.round(Integer.parseInt(slova[3].trim()) * TypZbozi.nasobicCeny(typ));
+                        boolean kontrolaVeku = slova.length >= 10 && Boolean.parseBoolean(slova[9].trim());
                         Zbozi zbozi = new Zbozi(
                                 slova[0].trim(),
                                 Integer.parseInt(slova[1].trim()),
-                                Integer.parseInt(slova[2].trim()),
-                                Integer.parseInt(slova[3].trim()),
+                                typ,
+                                cena,
                                 Integer.parseInt(slova[4].trim()),
                                 Integer.parseInt(slova[5].trim()),
                                 Integer.parseInt(slova[6].trim()),
                                 Integer.parseInt(slova[7].trim()),
-                                slova[8].trim()
+                                slova[8].trim(),
+                                kontrolaVeku
                         );
                         zboziVsechny.add(zbozi);
                     }

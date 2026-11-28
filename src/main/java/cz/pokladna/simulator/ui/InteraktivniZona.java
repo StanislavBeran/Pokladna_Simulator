@@ -75,7 +75,7 @@ public class InteraktivniZona extends JPanel {
                     if (simulator != null) simulator.zpracujKliknutiNaPolozku(nazev);
 
                     if (nazev.equals("Platební terminál")) {
-                        SpravceZvuku.prehraj("pipnuti");
+                        return;
                     } else if (jeKulaty) {
                         SpravceZvuku.prehraj("mince");
                     } else {

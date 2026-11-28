@@ -39,4 +39,8 @@ public enum TypZbozi {
     public static boolean jeKusove(int kod) {
         return kod == KUSOVE.kod;
     }
+
+    public static double nasobicCeny(int kod) {
+        return kod == OSTATNI.kod ? 3.0 : 1.0;
+    }
 }

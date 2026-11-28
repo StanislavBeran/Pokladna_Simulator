@@ -10,8 +10,10 @@ public class Zbozi {
     public int maxPocet;
     public int lvlOdemknuti;
     public String zkracenyNazev;
+    public boolean kontrolaVeku;
 
-    public Zbozi(String nazev, int id, int typ, int cena, int minVaha, int maxVaha, int maxPocet, int lvlOdemknuti, String zkracenyNazev) {
+    public Zbozi(String nazev, int id, int typ, int cena, int minVaha, int maxVaha, int maxPocet, int lvlOdemknuti,
+                 String zkracenyNazev, boolean kontrolaVeku) {
         // typ: viz enum TypZbozi (0 = kusové, 1 = pečivo, 2 = zelenina, 3 = ovoce, 4 = ostatní)
         this.nazev = nazev;
         this.id = id;
@@ -22,6 +24,7 @@ public class Zbozi {
         this.maxPocet = maxPocet;
         this.lvlOdemknuti = lvlOdemknuti;
         this.zkracenyNazev = zkracenyNazev;
+        this.kontrolaVeku = kontrolaVeku;
     }
 
     public boolean jeKusove() {
@@ -37,7 +40,7 @@ public class Zbozi {
     }
 
     public Zbozi kopieSMnozstvim(int mnozstvi) {
-        Zbozi kopie = new Zbozi(nazev, id, typ, cena, minVaha, maxVaha, mnozstvi, lvlOdemknuti, zkracenyNazev);
+        Zbozi kopie = new Zbozi(nazev, id, typ, cena, minVaha, maxVaha, mnozstvi, lvlOdemknuti, zkracenyNazev, kontrolaVeku);
         kopie.nazev = kopie.nazev.replace('_', ' ');
         return kopie;
     }
@@ -51,4 +54,5 @@ public class Zbozi {
     public int getMaxPocet() { return maxPocet; }
     public int getLvlOdemknuti() { return lvlOdemknuti; }
     public String getZkracenyNazev() { return zkracenyNazev; }
+    public boolean isKontrolaVeku() { return kontrolaVeku; }
 }

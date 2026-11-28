@@ -1,6 +1,7 @@
 package cz.pokladna.simulator.ui;
 
 import cz.pokladna.simulator.model.SouhrnSmeny;
+import cz.pokladna.simulator.model.StavHry;
 
 import javax.swing.*;
 import java.awt.*;
@@ -220,19 +221,26 @@ public class KonecSmenyOkno extends JPanel {
 
                 Vzhled.kresliMinci(g2, 16, (h - 30) / 2.0, 30);
 
-                g2.setFont(FONT_POPIS);
-                FontMetrics fmP = g2.getFontMetrics();
-                g2.setColor(Vzhled.TEXT_TLUMENY);
-                String popis = s.nasobicBonusu > 1.0
-                        ? "Bonus za směnu (×" + formatNasobic(s.nasobicBonusu) + " za hodnocení)"
-                        : "Bonus za směnu";
-                g2.drawString(popis, 58, (h + fmP.getAscent() - fmP.getDescent()) / 2);
-
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
                 FontMetrics fmH = g2.getFontMetrics();
-                String hodnota = "+" + Vzhled.kc(s.bonus);
+                String hodnota = "+" + Vzhled.kc(s.vyplata);
+                int xHodnoty = w - 16 - fmH.stringWidth(hodnota);
                 g2.setColor(Vzhled.ZLATA);
-                g2.drawString(hodnota, w - 16 - fmH.stringWidth(hodnota), (h + fmH.getAscent() - fmH.getDescent()) / 2);
+                g2.drawString(hodnota, xHodnoty, (h + fmH.getAscent() - fmH.getDescent()) / 2);
+
+                StringBuilder detail = new StringBuilder("tržba ×").append(formatNasobic(StavHry.PODIL_VYPLATY_Z_TRZBY));
+                if (s.nasobicHodnoceni > 1.0) detail.append(" · hodnocení ×").append(formatNasobic(s.nasobicHodnoceni));
+                if (s.nasobicOdmen > 1.0) detail.append(" · věrnost ×").append(formatNasobic(s.nasobicOdmen));
+
+                int maxSirka = xHodnoty - 58 - 10;
+                g2.setFont(FONT_POPIS);
+                g2.setColor(Vzhled.TEXT);
+                g2.drawString("Výplata za směnu", 58, h / 2 - 3);
+                Font fontDetail = new Font("Segoe UI", Font.PLAIN, 11);
+                FontMetrics fmD = g2.getFontMetrics(fontDetail);
+                g2.setFont(fontDetail);
+                g2.setColor(Vzhled.TEXT_TLUMENY);
+                g2.drawString(Vzhled.zkrat(detail.toString(), fmD, maxSirka), 58, h / 2 + 3 + fmD.getAscent());
                 g2.dispose();
             }
         };
@@ -297,7 +305,9 @@ public class KonecSmenyOkno extends JPanel {
     }
 
     private static String formatNasobic(double n) {
-        return n == Math.floor(n) ? String.valueOf((int) n) : String.valueOf(n).replace('.', ',');
+        double zaokrouhleno = Math.round(n * 100) / 100.0;
+        if (zaokrouhleno == Math.floor(zaokrouhleno)) return String.valueOf((int) zaokrouhleno);
+        return String.valueOf(zaokrouhleno).replace('.', ',');
     }
 
     private static String nadpisHodnoceni(int hvezdy) {
