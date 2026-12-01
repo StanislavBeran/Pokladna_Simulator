@@ -6,6 +6,7 @@ Zákazníci posílají zboží po pásu a ty ho markuješ, zadáváš kódy, vyb
 
 ## Funkce
 
+- tři obtížnosti (Lehká, Normální, Těžká) určující startovní peníze, trpělivost zákazníků, cíl směny a srážku za chybnou kontrolu dokladu
 - interaktivní tutoriál pro první směnu
 - pás se zbožím, pokladní displej s vyhledáváním zboží a vracení peněz
 - karta zákazníka s náhodnou fotkou, ukazatelem spokojenosti a místem pro chat

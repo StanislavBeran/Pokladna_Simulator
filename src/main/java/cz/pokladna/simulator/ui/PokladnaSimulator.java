@@ -613,7 +613,7 @@ public class PokladnaSimulator extends JPanel {
                 else if (!prukaz.spravnaFotka) duvod = "Fotka na dokladu nepatří zákazníkovi.";
                 else if (!prukaz.jeDospely(dnes)) duvod = "Zákazník ještě není plnoletý.";
                 else duvod = "Doklad už není platný.";
-                int srazka = stav.strhniZTrzbySmeny(StavHry.SRAZKA_ZA_SPATNOU_KONTROLU);
+                int srazka = stav.strhniZTrzbySmeny(stav.getSrazkaZaSpatnouKontrolu());
                 oznamSpatnouKontrolu(duvod, "−" + Vzhled.kc(srazka) + " z tržby směny");
             }
 
@@ -890,8 +890,6 @@ public class PokladnaSimulator extends JPanel {
         stav.setVybranaHudba(vybrana);
         stav.setOdemcenaHudba(odemcena);
 
-        // Směna se tady už nezakládá znovu: rozehraná tržba a cíl se obnovují
-        // v nactiStatistiky(...), aby se po načtení nezačínalo od nuly.
         stav.vynulujKombo();
         if (smenaLista != null) {
             smenaLista.aktualizuj(stav.getCisloSmeny(), stav.getTrzbaSmeny(), stav.getCilSmeny());
@@ -899,12 +897,6 @@ public class PokladnaSimulator extends JPanel {
         }
     }
 
-
-    /**
-     * Načte statistiky a rozehranou směnu. Musí se volat po nactiXp (cíl se
-     * případně dopočítává z levelu) a před nastavDetailyHry (ta jen překreslí lištu).
-     * Pro novou hru předej nuly, číslo směny 1 a tržbu/cíl 0.
-     */
     public void nactiStatistiky(int celkemObslouzeno, int nejlepsiKombo, int nejlepsiTrzbaSmeny,
                                 int celkemVydelano, int cisloSmeny, int trzbaSmeny, int cilSmeny) {
         stav.setCelkemObslouzeno(celkemObslouzeno);
@@ -953,8 +945,11 @@ public class PokladnaSimulator extends JPanel {
                 stav.getCelkemVydelano(), stav.getCisloSmeny(),
                 stav.getTrzbaSmeny(), stav.getCilSmeny(),
                 stav.getZakazniciSmeny(), stav.getSpokojeniSmeny(), stav.getNastvaniSmeny(),
-                stav.getChybySmeny(), stav.getNejlepsiKomboSmeny());
-        System.out.println("Hra byla úspěšně uložena!");
+                stav.getChybySmeny(), stav.getNejlepsiKomboSmeny(), stav.getObtiznost());
+    }
+
+    public void nastavObtiznost(Obtiznost obtiznost) {
+        stav.setObtiznost(obtiznost);
     }
     public void zobrazObchod() {
         if (obchodMenu != null) {

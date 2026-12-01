@@ -31,11 +31,11 @@ public class StavHry {
 
     public static final int POCET_VYLEPSENI = 6;
     public static final java.time.LocalDate DATUM_PRVNI_SMENY = java.time.LocalDate.of(2026, 1, 1);
-    public static final double SRAZKA_ZA_SPATNOU_KONTROLU = 0.25;
     private static final int XP_NA_LEVEL = 100;
     private static final int VYCHOZI_ODEMCENE_ID = 16;
     private static final String VYCHOZI_VYLEPSENI = "000000";
 
+    private Obtiznost obtiznost = Obtiznost.VYCHOZI;
     private int penize = 0;
     private int celkoveXp = 0;
     private String vylepseni = VYCHOZI_VYLEPSENI;
@@ -62,6 +62,18 @@ public class StavHry {
     private int nastvaniSmeny = 0;
     private int chybySmeny = 0;
     private int nejlepsiKomboSmeny = 0;
+
+    public Obtiznost getObtiznost() {
+        return obtiznost;
+    }
+
+    public void setObtiznost(Obtiznost obtiznost) {
+        this.obtiznost = (obtiznost != null) ? obtiznost : Obtiznost.VYCHOZI;
+    }
+
+    public double getSrazkaZaSpatnouKontrolu() {
+        return obtiznost.getSrazkaZaSpatnouKontrolu();
+    }
 
     public int getPenize() {
         return penize;
@@ -149,7 +161,7 @@ public class StavHry {
     }
 
     public double getNasobicTrpelivosti() {
-        return 1.0 + 0.3 * getUrovenVylepseni(Vylepseni.TRPELIVOST);
+        return (1.0 + 0.3 * getUrovenVylepseni(Vylepseni.TRPELIVOST)) * obtiznost.getNasobicTrpelivosti();
     }
 
     public boolean maAutoSkenKusove() {
@@ -300,7 +312,7 @@ public class StavHry {
     public void setCisloSmeny(int v) { this.cisloSmeny = Math.max(1, v); }
 
     public void zahajNovouSmenu() {
-        cilSmeny = vypoctiCilSmeny(cisloSmeny, getLevel());
+        cilSmeny = vypoctiCilSmeny(cisloSmeny, getLevel(), obtiznost);
         trzbaSmeny = 0;
         zakazniciSmeny = 0;
         spokojeniSmeny = 0;
@@ -372,14 +384,9 @@ public class StavHry {
         return souhrn;
     }
 
-    /**
-     * Obnoví rozehranou směnu z uložené hry (bez nulování tržby).
-     * Pokud uložený cíl chybí (starší uložená hra, cíl <= 0), dopočítá se
-     * z čísla směny a aktuálního levelu. Tržba se zastropuje na nezáporné číslo.
-     */
     public void obnovRozehranouSmenu(int ulozenaTrzba, int ulozenyCil) {
         trzbaSmeny = Math.max(0, ulozenaTrzba);
-        cilSmeny = (ulozenyCil > 0) ? ulozenyCil : vypoctiCilSmeny(cisloSmeny, getLevel());
+        cilSmeny = (ulozenyCil > 0) ? ulozenyCil : vypoctiCilSmeny(cisloSmeny, getLevel(), obtiznost);
         zakazniciSmeny = 0;
         spokojeniSmeny = 0;
         nastvaniSmeny = 0;
@@ -388,9 +395,15 @@ public class StavHry {
     }
 
     public static int vypoctiCilSmeny(int cisloSmeny, int level) {
+        return vypoctiCilSmeny(cisloSmeny, level, Obtiznost.NORMALNI);
+    }
+
+    public static int vypoctiCilSmeny(int cisloSmeny, int level, Obtiznost obtiznost) {
         int zaklad = 600 + (cisloSmeny - 1) * 250;
         zaklad += (level - 1) * 100;
-        return Math.max(500, zaklad);
+        int cil = Math.max(500, zaklad);
+        Obtiznost o = (obtiznost != null) ? obtiznost : Obtiznost.VYCHOZI;
+        return (int) Math.round(cil * o.getNasobicCile());
     }
 
     public boolean jeCilSmenySplnen() {

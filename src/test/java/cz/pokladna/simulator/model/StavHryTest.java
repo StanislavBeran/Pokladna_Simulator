@@ -231,8 +231,34 @@ class StavHryTest {
         StavHry s = new StavHry();
         s.zahajNovouSmenu();
         s.zaevidujNakup(400);
-        assertEquals(100, s.strhniZTrzbySmeny(StavHry.SRAZKA_ZA_SPATNOU_KONTROLU));
+        assertEquals(100, s.strhniZTrzbySmeny(s.getSrazkaZaSpatnouKontrolu()));
         assertEquals(300, s.getTrzbaSmeny());
+    }
+
+    @Test
+    void obtiznostMeniSrazkuTrpelivostACilSmeny() {
+        StavHry s = new StavHry();
+        assertEquals(Obtiznost.NORMALNI, s.getObtiznost());
+        int cilNormalni = StavHry.vypoctiCilSmeny(1, 1);
+
+        s.setObtiznost(Obtiznost.TEZKA);
+        assertEquals(0.40, s.getSrazkaZaSpatnouKontrolu(), 1e-9);
+        assertEquals(0.75, s.getNasobicTrpelivosti(), 1e-9);
+        s.zahajNovouSmenu();
+        assertTrue(s.getCilSmeny() > cilNormalni);
+
+        s.setObtiznost(Obtiznost.LEHKA);
+        assertEquals(0.15, s.getSrazkaZaSpatnouKontrolu(), 1e-9);
+        assertEquals(1.25, s.getNasobicTrpelivosti(), 1e-9);
+        s.zahajNovouSmenu();
+        assertTrue(s.getCilSmeny() < cilNormalni);
+    }
+
+    @Test
+    void obtiznostZTextuPouzijeNormalniPriNeznameHodnote() {
+        assertEquals(Obtiznost.TEZKA, Obtiznost.zTextu("TEZKA"));
+        assertEquals(Obtiznost.NORMALNI, Obtiznost.zTextu(null));
+        assertEquals(Obtiznost.NORMALNI, Obtiznost.zTextu("nesmysl"));
     }
 
     @Test

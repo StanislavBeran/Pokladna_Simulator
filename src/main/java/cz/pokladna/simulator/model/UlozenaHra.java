@@ -17,8 +17,8 @@ public class UlozenaHra {
     public int nejlepsiTrzbaSmeny;
     public int celkemVydelano;
     public int cisloSmeny = 1;
+    public Obtiznost obtiznost = Obtiznost.VYCHOZI;
 
-    // Rozehraná směna: dosažená tržba a cíl (0 = neuloženo, starší uložená hra).
     public int trzbaSmeny;
     public int cilSmeny;
 

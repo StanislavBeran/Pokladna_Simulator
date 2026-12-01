@@ -1,6 +1,7 @@
 package cz.pokladna.simulator.ui;
 
 import cz.pokladna.simulator.io.*;
+import cz.pokladna.simulator.model.Obtiznost;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicComboBoxUI;
@@ -46,30 +47,50 @@ public class NovaHraMenu extends JPanel {
         container.add(cbSlot);
         container.add(Box.createVerticalStrut(14));
 
-        addLabel(container, "Začáteční počet peněz:");
+        addLabel(container, "Obtížnost:");
         container.add(Box.createVerticalStrut(5));
-        JComboBox<String> cbPenize = vytvorComboBox(new String[]{"1000 Kč", "2000 Kč", "5000 Kč", "10000 Kč"});
-        container.add(cbPenize);
+        Obtiznost[] obtiznosti = Obtiznost.values();
+        String[] nazvyObtiznosti = new String[obtiznosti.length];
+        for (int i = 0; i < obtiznosti.length; i++) {
+            nazvyObtiznosti[i] = obtiznosti[i].getNazev() + " (" + obtiznosti[i].getStartovniPenize() + " Kč na start)";
+        }
+        JComboBox<String> cbObtiznost = vytvorComboBox(nazvyObtiznosti);
+        cbObtiznost.setSelectedIndex(Obtiznost.VYCHOZI.ordinal());
+        container.add(cbObtiznost);
+        container.add(Box.createVerticalStrut(6));
+
+        JLabel lblPopisObtiznosti = new JLabel();
+        lblPopisObtiznosti.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblPopisObtiznosti.setForeground(new Color(150, 150, 170));
+        lblPopisObtiznosti.setAlignmentX(Component.CENTER_ALIGNMENT);
+        Runnable aktualizujPopis = () -> {
+            Obtiznost o = obtiznosti[cbObtiznost.getSelectedIndex()];
+            lblPopisObtiznosti.setText("<html><div style='text-align:center;width:300px'>" + o.getPopis() + "</div></html>");
+        };
+        aktualizujPopis.run();
+        cbObtiznost.addActionListener(e -> aktualizujPopis.run());
+        container.add(lblPopisObtiznosti);
         container.add(Box.createVerticalStrut(24));
 
         JButton btnVytvorit = Menu.vytvorTlacitko("Vytvořit hru");
         btnVytvorit.addActionListener(e -> {
             String surovyNazev = txtNazev.getText().trim();
             int indexSlotu = cbSlot.getSelectedIndex() + 1;
-            String penizeText = ((String) cbPenize.getSelectedItem()).replace(" Kč", "");
+            Obtiznost obtiznost = obtiznosti[cbObtiznost.getSelectedIndex()];
+            int startovniPenize = obtiznost.getStartovniPenize();
 
             if (!surovyNazev.isEmpty()) {
                 String jmenoHry = SpravceSouboru.ocistiJmeno(surovyNazev);
                 List<Integer> startovniZbozi = new ArrayList<>();
                 startovniZbozi.add(16);
-                SpravceSouboru.ulozHruDoSouboru(indexSlotu, jmenoHry, penizeText, 0, "00000",
-                        startovniZbozi, "obchod_theme", new ArrayList<>(List.of("obchod_theme")));
+                SpravceSouboru.ulozHruDoSouboru(indexSlotu, jmenoHry, String.valueOf(startovniPenize), 0, "00000",
+                        startovniZbozi, "obchod_theme", new ArrayList<>(List.of("obchod_theme")), obtiznost);
                 PokladnaSimulator simulator = hlavniOkno.getSimulator();
-                simulator.nactiPenize(Integer.parseInt(penizeText));
+                simulator.nastavObtiznost(obtiznost);
+                simulator.nactiPenize(startovniPenize);
                 simulator.nactiXp(0);
                 simulator.nactiVylepseni("00000");
                 simulator.nactiOdemceneZbozi(startovniZbozi);
-                // Nová hra: čisté statistiky a první směna (cíl se dopočítá z levelu).
                 simulator.nactiStatistiky(0, 0, 0, 0, 1, 0, 0);
                 simulator.nastavDetailyHry(indexSlotu, jmenoHry, "obchod_theme", null);
                 SpravceZvuku.zastav("obchodak_theme_sound");

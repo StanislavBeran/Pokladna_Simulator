@@ -187,6 +187,7 @@ public class NacistHruMenu extends JPanel {
                     stav[0] = false;
                     stav[1] = false;
                     PokladnaSimulator simulator = hlavniOkno.getSimulator();
+                    simulator.nastavObtiznost(hra.obtiznost);
                     simulator.nactiPenize(hra.pocetPenez);
                     simulator.nactiXp(hra.xp);
                     simulator.nactiVylepseni(hra.vylepseni);

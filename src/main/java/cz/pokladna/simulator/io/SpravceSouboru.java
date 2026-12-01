@@ -1,5 +1,6 @@
 package cz.pokladna.simulator.io;
 
+import cz.pokladna.simulator.model.Obtiznost;
 import cz.pokladna.simulator.model.ProfilZakaznika;
 import cz.pokladna.simulator.model.TypZbozi;
 import cz.pokladna.simulator.model.UlozenaHra;
@@ -62,6 +63,7 @@ public class SpravceSouboru {
         int nejlepsiTrzbaSmeny = 0;
         int celkemVydelano = 0;
         int cisloSmeny = 1;
+        Obtiznost obtiznost = Obtiznost.VYCHOZI;
         int trzbaSmeny = 0;
         int cilSmeny = 0;
         int zakazniciSmeny = 0;
@@ -128,6 +130,8 @@ public class SpravceSouboru {
                             celkemVydelano = Integer.parseInt(hodnota);
                         } else if (radek.startsWith("CisloSmeny")) {
                             cisloSmeny = Integer.parseInt(hodnota);
+                        } else if (radek.startsWith("Obtiznost")) {
+                            obtiznost = Obtiznost.zTextu(hodnota);
                         } else if (radek.startsWith("TrzbaSmeny")) {
                             trzbaSmeny = Integer.parseInt(hodnota);
                         } else if (radek.startsWith("CilSmeny")) {
@@ -144,6 +148,7 @@ public class SpravceSouboru {
             vysledek.nejlepsiTrzbaSmeny = nejlepsiTrzbaSmeny;
             vysledek.celkemVydelano = celkemVydelano;
             vysledek.cisloSmeny = cisloSmeny;
+            vysledek.obtiznost = obtiznost;
             vysledek.trzbaSmeny = trzbaSmeny;
             vysledek.cilSmeny = cilSmeny;
             vysledek.zakazniciSmeny = zakazniciSmeny;
@@ -158,9 +163,9 @@ public class SpravceSouboru {
         }
     }
 
-    public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni, List<Integer> odemceneZbozi, String vybranaHudba, List<String> odemcenaHudba) {
+    public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni, List<Integer> odemceneZbozi, String vybranaHudba, List<String> odemcenaHudba, Obtiznost obtiznost) {
         ulozHruDoSouboru(slot, jmeno, penize, xp, vylepseni, odemceneZbozi, vybranaHudba, odemcenaHudba,
-                0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, obtiznost);
     }
 
     public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni,
@@ -168,7 +173,8 @@ public class SpravceSouboru {
                                         int celkemObslouzeno, int nejlepsiKombo, int nejlepsiTrzbaSmeny,
                                         int celkemVydelano, int cisloSmeny, int trzbaSmeny, int cilSmeny,
                                         int zakazniciSmeny, int spokojeniSmeny, int nastvaniSmeny,
-                                        int chybySmeny, int nejlepsiKomboSmeny) {
+                                        int chybySmeny, int nejlepsiKomboSmeny, Obtiznost obtiznost) {
+        if (obtiznost == null) obtiznost = Obtiznost.VYCHOZI;
         if (odemceneZbozi == null) {
             odemceneZbozi = new ArrayList<>();
             odemceneZbozi.add(16);
@@ -182,6 +188,7 @@ public class SpravceSouboru {
                 new OutputStreamWriter(new FileOutputStream(soubor), StandardCharsets.UTF_8))) {
             writer.println("Jmeno: \"" + ocistiJmeno(jmeno) + "\";");
             writer.println("Penize: " + penize + ";");
+            writer.println("Obtiznost: " + obtiznost.name() + ";");
             writer.println("XP: " + xp + ";");
             writer.println("Vylepseni: " + vylepseni + ";");
 
