@@ -2,30 +2,28 @@ package cz.pokladna.simulator.model;
 
 /**
  * Obtížnost hry. Vybírá se při založení nové hry a ukládá se spolu s ní.
- * Určuje startovní peníze, trpělivost zákazníků, výši cíle směny
- * a srážku z tržby za špatnou kontrolu dokladu.
+ * Určuje trpělivost zákazníků, výši cíle směny a srážku z tržby za špatnou kontrolu dokladu.
+ * Každá hra začíná s nulou na účtu.
  */
 public enum Obtiznost {
-    LEHKA("Lehká", 5000, 1.25, 0.80, 0.15,
-            "Víc peněz na startu, trpěliví zákazníci, nižší cíle směn a malá srážka za chybu."),
-    NORMALNI("Normální", 2000, 1.00, 1.00, 0.25,
+    LEHKA("Lehká", 1.25, 0.80, 0.15,
+            "Trpěliví zákazníci, nižší cíle směn a malá srážka za chybu."),
+    NORMALNI("Normální", 1.00, 1.00, 0.25,
             "Vyvážená hra."),
-    TEZKA("Těžká", 1000, 0.75, 1.25, 0.40,
-            "Málo peněz na start, netrpěliví zákazníci, vyšší cíle směn a velká srážka za chybu.");
+    TEZKA("Těžká", 0.75, 1.25, 0.40,
+            "Netrpěliví zákazníci, vyšší cíle směn a velká srážka za chybu.");
 
     public static final Obtiznost VYCHOZI = NORMALNI;
 
     private final String nazev;
-    private final int startovniPenize;
     private final double nasobicTrpelivosti;
     private final double nasobicCile;
     private final double srazkaZaSpatnouKontrolu;
     private final String popis;
 
-    Obtiznost(String nazev, int startovniPenize, double nasobicTrpelivosti, double nasobicCile,
+    Obtiznost(String nazev, double nasobicTrpelivosti, double nasobicCile,
               double srazkaZaSpatnouKontrolu, String popis) {
         this.nazev = nazev;
-        this.startovniPenize = startovniPenize;
         this.nasobicTrpelivosti = nasobicTrpelivosti;
         this.nasobicCile = nasobicCile;
         this.srazkaZaSpatnouKontrolu = srazkaZaSpatnouKontrolu;
@@ -33,7 +31,6 @@ public enum Obtiznost {
     }
 
     public String getNazev() { return nazev; }
-    public int getStartovniPenize() { return startovniPenize; }
     public double getNasobicTrpelivosti() { return nasobicTrpelivosti; }
     public double getNasobicCile() { return nasobicCile; }
     public double getSrazkaZaSpatnouKontrolu() { return srazkaZaSpatnouKontrolu; }

@@ -36,7 +36,6 @@ public class SpravcePasu extends JPanel {
         return obsluhovanyZakaznik;
     }
 
-    // Proměnné pro dělítko
     private int velikostNakupu;
     private boolean cekaNaDelitko = false;
     private boolean delitkoJeNaPase = false;
@@ -220,7 +219,6 @@ public class SpravcePasu extends JPanel {
 
                     if (novaPolozka.stav == PolozkaNaPase.Stav.NA_PASE) {
                         if (novaPolozka.zboziData.jeKusove()) {
-                            // Logika pro kusové zboží ("Má kód")
                             if (simulator != null) {
                                 simulator.pridejZboziNaUctenku(novaPolozka.zboziData, novaPolozka.pocetKusu);
                             }

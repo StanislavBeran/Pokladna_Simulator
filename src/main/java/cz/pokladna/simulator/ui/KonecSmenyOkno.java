@@ -137,8 +137,6 @@ public class KonecSmenyOkno extends JPanel {
         super.paintComponent(g);
     }
 
-    // ── Části okna ─────────────────────────────────────────────────────────
-
     private JComponent vytvorHvezdy() {
         JComponent c = new JComponent() {
             @Override
@@ -279,8 +277,6 @@ public class KonecSmenyOkno extends JPanel {
         c.setPreferredSize(new Dimension(getFontMetrics(f).stringWidth(text) + 24, 26));
         return c;
     }
-
-    // ── Pomocné ────────────────────────────────────────────────────────────
 
     private static JLabel stitek(String text, Font font, Color barva) {
         JLabel l = new JLabel(text);

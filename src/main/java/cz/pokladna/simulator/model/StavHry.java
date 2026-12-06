@@ -31,6 +31,8 @@ public class StavHry {
 
     public static final int POCET_VYLEPSENI = 6;
     public static final java.time.LocalDate DATUM_PRVNI_SMENY = java.time.LocalDate.of(2026, 1, 1);
+    private static final int PRVNI_SMENA_KRATSI_KRAT = 3;
+    private static final int MIN_CIL_PRVNI_SMENY = 150;
     private static final int XP_NA_LEVEL = 100;
     private static final int VYCHOZI_ODEMCENE_ID = 16;
     private static final String VYCHOZI_VYLEPSENI = "000000";
@@ -401,7 +403,9 @@ public class StavHry {
     public static int vypoctiCilSmeny(int cisloSmeny, int level, Obtiznost obtiznost) {
         int zaklad = 600 + (cisloSmeny - 1) * 250;
         zaklad += (level - 1) * 100;
-        int cil = Math.max(500, zaklad);
+        int cil = cisloSmeny <= 1
+                ? Math.max(MIN_CIL_PRVNI_SMENY, zaklad / PRVNI_SMENA_KRATSI_KRAT)
+                : Math.max(500, zaklad);
         Obtiznost o = (obtiznost != null) ? obtiznost : Obtiznost.VYCHOZI;
         return (int) Math.round(cil * o.getNasobicCile());
     }

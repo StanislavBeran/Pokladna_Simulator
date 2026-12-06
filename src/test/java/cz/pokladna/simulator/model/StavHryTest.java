@@ -134,7 +134,18 @@ class StavHryTest {
 
         assertTrue(cil2 > cil1);
         assertTrue(cilVyssiLevel > cil1);
-        assertTrue(cil1 >= 500);
+        assertTrue(cil1 > 0);
+    }
+
+    @Test
+    void prvniSmenaMaTretinovyCilOprotiPuvodnimu() {
+        assertEquals(200, StavHry.vypoctiCilSmeny(1, 1));
+        assertEquals(850, StavHry.vypoctiCilSmeny(2, 1));
+    }
+
+    @Test
+    void novaHraZacinaSNulouPenez() {
+        assertEquals(0, new StavHry().getPenize());
     }
 
     @Test
@@ -286,7 +297,6 @@ class StavHryTest {
         StavHry s = new StavHry();
         s.setCisloSmeny(2);
 
-        // Starší uložená hra nemá cíl uložený (0) - dopočítá se z čísla směny a levelu.
         s.obnovRozehranouSmenu(100, 0);
 
         assertEquals(StavHry.vypoctiCilSmeny(2, s.getLevel()), s.getCilSmeny());

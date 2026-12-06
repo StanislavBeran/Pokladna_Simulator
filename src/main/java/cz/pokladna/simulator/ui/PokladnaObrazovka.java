@@ -93,8 +93,6 @@ public class PokladnaObrazovka extends JPanel {
         return c;
     }
 
-    // ── Levá část: kategorie, hledání, seznam zboží ────────────────────────
-
     private JComponent vytvorLevyPanel(String startHledani) {
         JPanel levy = new JPanel(new BorderLayout(0, px(3, 6)));
         levy.setOpaque(false);
@@ -288,8 +286,6 @@ public class PokladnaObrazovka extends JPanel {
         return dlazdice;
     }
 
-    // ── Střed: displej a číselník ──────────────────────────────────────────
-
     private JComponent vytvorNumpad(String startNumpad) {
         JPanel obal = new JPanel(new BorderLayout(0, px(3, 6)));
         obal.setOpaque(false);
@@ -352,8 +348,6 @@ public class PokladnaObrazovka extends JPanel {
         });
         return btn;
     }
-
-    // ── Pravá část: účtenka, váha, tlačítka ────────────────────────────────
 
     private JComponent vytvorPravyPanel() {
         JPanel pravy = new JPanel(new BorderLayout(0, px(3, 6)));
@@ -521,8 +515,6 @@ public class PokladnaObrazovka extends JPanel {
         g2.setStroke(new BasicStroke(1f));
     }
 
-    // ── Pomocné prvky vzhledu ──────────────────────────────────────────────
-
     private JScrollPane vytvorScroll(JComponent obsah, Color pozadi) {
         JScrollPane scroll = new JScrollPane(obsah);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -599,8 +591,6 @@ public class PokladnaObrazovka extends JPanel {
         @Override public boolean getScrollableTracksViewportWidth() { return true; }
         @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
-
-    // ── Logika (veřejné API zachováno) ─────────────────────────────────────
 
     private static boolean jeVazene(Zbozi z) {
         return z.minVaha > 0 && z.maxVaha > 0;

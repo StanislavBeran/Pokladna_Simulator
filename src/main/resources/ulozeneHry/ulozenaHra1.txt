@@ -1,7 +1,0 @@
-Jmeno: "Karel";
-Penize: 1000;
-XP: 0;
-Vylepseni: 00000;
-OdemceneZbozi: 16;
-VybranaHudba: obchod_theme;
-OdemcenaHudba: obchod_theme;

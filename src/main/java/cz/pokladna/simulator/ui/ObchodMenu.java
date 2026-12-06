@@ -172,8 +172,6 @@ public class ObchodMenu extends JPanel {
         super.paintComponent(g);
     }
 
-    // ── Hlavička ───────────────────────────────────────────────────────────
-
     private JComponent vytvorStitekPenez() {
         return new JComponent() {
             private final Font font = new Font("Segoe UI", Font.BOLD, 16);
@@ -306,8 +304,6 @@ public class ObchodMenu extends JPanel {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return btn;
     }
-
-    // ── Nabídka ────────────────────────────────────────────────────────────
 
     public void aktualizujNabidku() {
         seznam.removeAll();
@@ -591,8 +587,6 @@ public class ObchodMenu extends JPanel {
         if (sedy) img = GrayFilter.createDisabledImage(img);
         return new ImageIcon(img).getImage();
     }
-
-    // ── Data vylepšení ─────────────────────────────────────────────────────
 
     private String ikonaVylepseni(StavHry.Vylepseni v) {
         switch (v) {
