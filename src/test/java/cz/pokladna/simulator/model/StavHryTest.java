@@ -107,15 +107,12 @@ class StavHryTest {
     }
 
     @Test
-    void nasobiceOdmenATrpelivostiRostouSUrovni() {
+    void trpelivostRosteSUrovni() {
         StavHry s = new StavHry();
-        assertEquals(1.0, s.getNasobicOdmen(), 1e-9);
         assertEquals(1.0, s.getNasobicTrpelivosti(), 1e-9);
 
-        s.zvysUrovenVylepseni(StavHry.Vylepseni.BONUS_ODMEN);
         s.zvysUrovenVylepseni(StavHry.Vylepseni.TRPELIVOST);
 
-        assertEquals(1.15, s.getNasobicOdmen(), 1e-9);
         assertEquals(1.30, s.getNasobicTrpelivosti(), 1e-9);
     }
 
@@ -236,7 +233,7 @@ class StavHryTest {
         SouhrnSmeny souhrn = s.uzavriSmenu();
 
         assertEquals(3, souhrn.hvezdy);
-        assertEquals(StavHry.vypoctiVyplatu(1000, 3, 1.0), souhrn.vyplata);
+        assertEquals(StavHry.vypoctiVyplatu(1000, 3), souhrn.vyplata);
         assertEquals(3000, souhrn.vyplata);
         assertEquals(3000, s.getPenize());
         assertEquals(3000, s.getCelkemVydelano());

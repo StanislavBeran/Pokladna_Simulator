@@ -418,7 +418,6 @@ public class ObchodMenu extends JPanel {
     private String ikonaVylepseni(StavHry.Vylepseni v) {
         switch (v) {
             case RYCHLOST_PASU: return "⚡";
-            case BONUS_ODMEN: return "★";
             case TRPELIVOST: return "☺";
             case AUTO_SKEN_KUSOVE: return "⚙";
             case PLATBA_KARTOU: return "▤";
@@ -430,7 +429,6 @@ public class ObchodMenu extends JPanel {
     private String nazevVylepseni(StavHry.Vylepseni v) {
         switch (v) {
             case RYCHLOST_PASU: return "Nový motor pásu";
-            case BONUS_ODMEN: return "Věrnostní program";
             case TRPELIVOST: return "Příjemné prostředí";
             case AUTO_SKEN_KUSOVE: return "Chytré kódy";
             case PLATBA_KARTOU: return "Platební terminál";
@@ -442,7 +440,6 @@ public class ObchodMenu extends JPanel {
     private String popisVylepseni(StavHry.Vylepseni v) {
         switch (v) {
             case RYCHLOST_PASU: return "Zrychlí pás, zkrátí čekání na další zboží a urychlí úklid.";
-            case BONUS_ODMEN: return "Vyšší výplata na konci směny (+15 % za úroveň).";
             case PLATBA_KARTOU: return "Zákazníci můžou platit kartou. Stačí kliknout na terminál, bez vracení peněz.";
             case VERNOSTNI_KARTY: return "Zákazníci ukazují věrnostní karty. Správná kontrola +20 % tržby nákupu, chyba −50 %.";
             case TRPELIVOST: return "Zákazníci vydrží déle v klidu (+30 % trpělivosti za úroveň).";
@@ -454,7 +451,6 @@ public class ObchodMenu extends JPanel {
     private int cenaVylepseni(StavHry.Vylepseni v, int uroven) {
         switch (v) {
             case RYCHLOST_PASU: return 5000 * (uroven + 1);
-            case BONUS_ODMEN: return 4000 * (uroven + 1);
             case TRPELIVOST: return 3500 * (uroven + 1);
             case AUTO_SKEN_KUSOVE: return 10000;
             case PLATBA_KARTOU: return 6000;

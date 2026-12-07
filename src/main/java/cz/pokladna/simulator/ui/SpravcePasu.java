@@ -43,6 +43,10 @@ public class SpravcePasu extends JPanel {
     private int posledniSirka = 0;
     private int posledniVyska = 0;
 
+    private static final int TIK_MS = 16;
+    private static final double MAX_FAKTOR_CASU = 4.0;
+    private long posledniTikNs = 0;
+
     private static final int TRPELIVOST_TIK_MS = 16;
     private static final double ZAKLADNI_TRPELIVOST_S = 18.0;
     private int maxTrpelivost = 1;
@@ -121,12 +125,9 @@ public class SpravcePasu extends JPanel {
     private int velikostPolozkyX() { return sX(REF_VELIKOST_POLOZKY); }
     private int velikostPolozkyY() { return sY(REF_VELIKOST_POLOZKY); }
 
-    private int rychlostPosuvu() {
-        return Math.max(1, (int) Math.round(RYCHLOST_POSUVU * scaleX()));
-    }
-
-    private int rychlostAnimace() {
-        return Math.max(1, (int) Math.round(RYCHLOST_ANIMACE * (scaleX() + scaleY()) / 2.0));
+    /** Rychlost pásu v pixelech za jeden tik, přepočtená na aktuální velikost okna (zlomek se nezaokrouhluje). */
+    private double rychlostPosuvu() {
+        return RYCHLOST_POSUVU * scaleX();
     }
     public void odstartujPas() {
         this.velikostNakupu = random.nextInt(5) + 1;
@@ -183,7 +184,7 @@ public class SpravcePasu extends JPanel {
     private void zkusPridatZbozi() {
         boolean jeMisto = true;
         for (PolozkaNaPase p : aktivniPolozky) {
-            if (p.stav == PolozkaNaPase.Stav.NA_PASE && p.getX() < 30) {
+            if (p.stav == PolozkaNaPase.Stav.NA_PASE && p.getX() < sX(30)) {
                 jeMisto = false;
                 break;
             }
@@ -264,6 +265,10 @@ public class SpravcePasu extends JPanel {
                 if (simulator != null && simulator.cekaNaPlatbu()) return;
 
                 if (delitko.stav == PolozkaNaPase.Stav.NA_PASE) {
+                    if (!scannerJeVolny()) {
+                        if (simulator != null) simulator.vypisDoKonzole("Chyba: Nejdřív dokonči zboží na scanneru!");
+                        return;
+                    }
                     if (delitko.getX() >= bodZastaveni()) {
                         aktivniPolozky.remove(delitko);
                         remove(delitko);
@@ -293,9 +298,11 @@ public class SpravcePasu extends JPanel {
 
     private void pohniSPolozkami() {
         if (pauza) {
+            posledniTikNs = 0;
             if (pasGif != null) pasGif.beziPas(false);
             return;
         }
+        double faktor = faktorCasu();
 
         boolean pasBezi = true;
 
@@ -354,25 +361,66 @@ public class SpravcePasu extends JPanel {
                     }
 
                     if (p.getX() < limit) {
-                        p.setLocation(p.getX() + rychlostPosuvu(), p.getY());
+                        double celkem = rychlostPosuvu() * faktor + p.zbytekPasu;
+                        int cele = (int) Math.floor(celkem);
+                        p.zbytekPasu = celkem - cele;
+                        if (cele > 0) {
+                            p.setLocation(Math.min(p.getX() + cele, limit), p.getY());
+                        }
                     }
                 }
             } else {
-                animujKTargetu(p);
+                animujKTargetu(p, faktor);
             }
         }
     }
 
-    private void animujKTargetu(PolozkaNaPase p) {
+    /**
+     * Poměr skutečně uplynulého času k jednomu tiku časovače (16 ms). Pohyb se podle něj násobí,
+     * takže rychlost nezávisí na tom, jak přesně Swing časovač tiká.
+     */
+    private double faktorCasu() {
+        long ted = System.nanoTime();
+        double faktor = 1.0;
+        if (posledniTikNs != 0) {
+            faktor = (ted - posledniTikNs) / (TIK_MS * 1_000_000.0);
+            faktor = Math.max(0.25, Math.min(faktor, MAX_FAKTOR_CASU));
+        }
+        posledniTikNs = ted;
+        return faktor;
+    }
+
+    private void animujKTargetu(PolozkaNaPase p, double faktor) {
         int dx = p.cilX - p.getX();
         int dy = p.cilY - p.getY();
 
-        int rychlost = rychlostAnimace();
+        // Rychlost se škáluje zvlášť podle šířky a výšky, takže cesta trvá stejně dlouho na každé velikosti okna.
+        double vx = RYCHLOST_ANIMACE * scaleX() * faktor;
+        double vy = RYCHLOST_ANIMACE * scaleY() * faktor;
 
-        if (Math.abs(dx) > rychlost) p.setLocation(p.getX() + (dx > 0 ? rychlost : -rychlost), p.getY());
-        if (Math.abs(dy) > rychlost) p.setLocation(p.getX(), p.getY() + (dy > 0 ? rychlost : -rychlost));
+        int x = p.getX();
+        int y = p.getY();
+        if (Math.abs(dx) <= vx) {
+            x = p.cilX;
+            p.zbytekAnimaceX = 0;
+        } else {
+            double celkem = vx + p.zbytekAnimaceX;
+            int cele = Math.min((int) Math.floor(celkem), Math.abs(dx));
+            p.zbytekAnimaceX = celkem - cele;
+            x += dx > 0 ? cele : -cele;
+        }
+        if (Math.abs(dy) <= vy) {
+            y = p.cilY;
+            p.zbytekAnimaceY = 0;
+        } else {
+            double celkem = vy + p.zbytekAnimaceY;
+            int cele = Math.min((int) Math.floor(celkem), Math.abs(dy));
+            p.zbytekAnimaceY = celkem - cele;
+            y += dy > 0 ? cele : -cele;
+        }
+        if (x != p.getX() || y != p.getY()) p.setLocation(x, y);
 
-        if (Math.abs(dx) <= rychlost && Math.abs(dy) <= rychlost) {
+        if (x == p.cilX && y == p.cilY) {
             if (p.stav == PolozkaNaPase.Stav.JEDE_NA_SCANNER) {
                 p.stav = PolozkaNaPase.Stav.CEKA_NA_SCANNERU;
                 SpravceZvuku.prehraj("move");
@@ -476,6 +524,10 @@ public class SpravcePasu extends JPanel {
             if (p.idZakaznika == obsluhovanyZakaznik
                     && p.stav == PolozkaNaPase.Stav.NA_PASE
                     && p.zboziData.id == -1) {
+                if (!scannerJeVolny()) {
+                    if (simulator != null) simulator.vypisDoKonzole("Chyba: Nejdřív dokonči zboží na scanneru!");
+                    return;
+                }
                 if (p.getX() >= bodZastaveni()) {
                     aktivniPolozky.remove(p);
                     remove(p);

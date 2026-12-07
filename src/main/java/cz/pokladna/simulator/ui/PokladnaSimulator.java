@@ -109,6 +109,7 @@ public class PokladnaSimulator extends JPanel {
             vrstvy.add(panelPenez, Integer.valueOf(5));
 
             zakaznikPanel = new ZakaznikPanel(() -> spravcePasu != null ? spravcePasu.getPomerTrpelivosti() : 1.0);
+            zakaznikPanel.setZdrojVylepseni(stav::getUrovenVylepseni);
             vrstvy.add(zakaznikPanel, Integer.valueOf(5));
 
 

@@ -23,6 +23,11 @@ public class PolozkaNaPase extends JLabel {
     int cilX, cilY;
     public int idZakaznika;
 
+    /** Nepoužité zlomky pixelů při pohybu, aby rychlost byla plynulá i při zlomkovém měřítku okna. */
+    double zbytekPasu = 0;
+    double zbytekAnimaceX = 0;
+    double zbytekAnimaceY = 0;
+
     private final int[] refSablonaX = {11, 0, 28, 15, 7, 21};
     private final int[] refSablonaY = {0,  9, 19, 29, 39, 48};
     private static final int REF_OFFSET = 6;

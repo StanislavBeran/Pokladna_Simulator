@@ -235,7 +235,6 @@ public class KonecSmenyOkno extends JPanel {
 
                 StringBuilder detail = new StringBuilder("tržba ×").append(formatNasobic(StavHry.PODIL_VYPLATY_Z_TRZBY));
                 if (s.nasobicHodnoceni > 1.0) detail.append(" · hodnocení ×").append(formatNasobic(s.nasobicHodnoceni));
-                if (s.nasobicOdmen > 1.0) detail.append(" · věrnost ×").append(formatNasobic(s.nasobicOdmen));
 
                 int maxSirka = xHodnoty - 58 - 10;
                 g2.setFont(FONT_POPIS);

@@ -51,6 +51,7 @@ public class ZakaznikPanel extends JPanel {
     private long casDalsiZpravy = 0;
     private int dalsiIndex = -1;
 
+    private java.util.function.ToIntFunction<cz.pokladna.simulator.model.StavHry.Vylepseni> zdrojVylepseni;
     private final DoubleSupplier zdrojSpokojenosti;
     private final BufferedImage ramec;
     private final List<BufferedImage> zakaznici = new ArrayList<>();
@@ -108,6 +109,11 @@ public class ZakaznikPanel extends JPanel {
         chat.clear();
         frontaZprav.clear();
         repaint();
+    }
+
+    /** Zdroj úrovní vylepšení; konverzace podmíněné vylepšením se odemknou, až je hráč koupí. */
+    public void setZdrojVylepseni(java.util.function.ToIntFunction<cz.pokladna.simulator.model.StavHry.Vylepseni> zdroj) {
+        this.zdrojVylepseni = zdroj;
     }
 
     public int getAktualniIndex() {
@@ -202,7 +208,7 @@ public class ZakaznikPanel extends JPanel {
 
     private void zahajKonverzaci() {
         frontaZprav.clear();
-        List<String> moznosti = getProfil(aktualni).konverzace;
+        List<String> moznosti = getProfil(aktualni).dostupneKonverzace(zdrojVylepseni);
         if (moznosti.isEmpty()) return;
         for (String replika : moznosti.get(nahoda.nextInt(moznosti.size())).split("\\|")) {
             String r = replika.trim();

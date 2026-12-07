@@ -88,6 +88,25 @@ class PlanSmenTest {
     }
 
     @Test
+    void konverzaceSePodminenyVylepsenimOdemknouAzPoKoupi() {
+        ProfilZakaznika p = new ProfilZakaznika(1);
+        p.pridejKonverzaci("vždy");
+        p.pridejKonverzaci("karta", StavHry.Vylepseni.PLATBA_KARTOU, 1);
+        p.pridejKonverzaci("rychlý pás", StavHry.Vylepseni.RYCHLOST_PASU, 2);
+
+        StavHry s = new StavHry();
+        assertEquals(List.of("vždy"), p.dostupneKonverzace(s::getUrovenVylepseni));
+
+        s.zvysUrovenVylepseni(StavHry.Vylepseni.PLATBA_KARTOU);
+        assertEquals(List.of("vždy", "karta"), p.dostupneKonverzace(s::getUrovenVylepseni));
+
+        s.zvysUrovenVylepseni(StavHry.Vylepseni.RYCHLOST_PASU);
+        assertEquals(List.of("vždy", "karta"), p.dostupneKonverzace(s::getUrovenVylepseni));
+        s.zvysUrovenVylepseni(StavHry.Vylepseni.RYCHLOST_PASU);
+        assertEquals(List.of("vždy", "karta", "rychlý pás"), p.dostupneKonverzace(s::getUrovenVylepseni));
+    }
+
+    @Test
     void neplatneVahyZakazniku_seZPlanuPreskoci() {
         PlanSmen plan = PlanSmen.zRadku(List.of("[1]", "zakaznici=1:abc,2,3:-5,0:10,4:25"));
         assertEquals(java.util.Map.of(4, 25.0), plan.vahyZakazniku(1));

@@ -16,7 +16,7 @@ public class StavHry {
         PLATBA_KARTOU(3, 1),
         VERNOSTNI_KARTY(5, 1),
         RYCHLOST_PASU(0, 4),
-        BONUS_ODMEN(1, 4),
+        // Pozice 1 v uloženém řetězci vylepšení je volná (dřív tu bylo "Věrnostní program"), ostatní zůstaly na místě.
         TRPELIVOST(2, 4),
         AUTO_SKEN_KUSOVE(4, 1);
 
@@ -161,10 +161,6 @@ public class StavHry {
 
     public int zvysUrovenRychlostiPasu() {
         return zvysUrovenVylepseni(Vylepseni.RYCHLOST_PASU);
-    }
-
-    public double getNasobicOdmen() {
-        return 1.0 + 0.15 * getUrovenVylepseni(Vylepseni.BONUS_ODMEN);
     }
 
     public double getNasobicTrpelivosti() {
@@ -378,18 +374,17 @@ public class StavHry {
 
     public static final double PODIL_VYPLATY_Z_TRZBY = 1.5;
 
-    public static int vypoctiVyplatu(int trzba, int hvezdy, double nasobicOdmen) {
-        return (int) Math.round(Math.max(0, trzba) * PODIL_VYPLATY_Z_TRZBY * nasobicBonusu(hvezdy) * nasobicOdmen);
+    public static int vypoctiVyplatu(int trzba, int hvezdy) {
+        return (int) Math.round(Math.max(0, trzba) * PODIL_VYPLATY_Z_TRZBY * nasobicBonusu(hvezdy));
     }
 
     public SouhrnSmeny uzavriSmenu() {
         int hvezdy = vypoctiHodnoceni(zakazniciSmeny, spokojeniSmeny, chybySmeny);
         double nasobic = nasobicBonusu(hvezdy);
-        int vyplata = vypoctiVyplatu(trzbaSmeny, hvezdy, getNasobicOdmen());
+        int vyplata = vypoctiVyplatu(trzbaSmeny, hvezdy);
 
         SouhrnSmeny souhrn = new SouhrnSmeny(cisloSmeny, trzbaSmeny, cilSmeny, zakazniciSmeny,
-                spokojeniSmeny, nastvaniSmeny, chybySmeny, nejlepsiKomboSmeny, hvezdy, vyplata, nasobic,
-                getNasobicOdmen());
+                spokojeniSmeny, nastvaniSmeny, chybySmeny, nejlepsiKomboSmeny, hvezdy, vyplata, nasobic);
 
         penize += vyplata;
         celkemVydelano += vyplata;

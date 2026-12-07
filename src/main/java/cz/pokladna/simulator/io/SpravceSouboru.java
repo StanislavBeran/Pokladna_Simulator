@@ -3,6 +3,7 @@ package cz.pokladna.simulator.io;
 import cz.pokladna.simulator.model.Obtiznost;
 import cz.pokladna.simulator.model.PlanSmen;
 import cz.pokladna.simulator.model.ProfilZakaznika;
+import cz.pokladna.simulator.model.StavHry;
 import cz.pokladna.simulator.model.TypZbozi;
 import cz.pokladna.simulator.model.UlozenaHra;
 import cz.pokladna.simulator.model.Zbozi;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 public class SpravceSouboru {
 
@@ -219,6 +221,8 @@ public class SpravceSouboru {
 
     private static Map<Integer, ProfilZakaznika> nactiProfilyZeStreamu(DodavatelStreamu dodavatel, String popisZdroje) {
         Map<Integer, ProfilZakaznika> profily = new HashMap<>();
+        Map<Integer, Map<Integer, String>> texty = new HashMap<>();
+        Map<Integer, Map<Integer, String>> podminky = new HashMap<>();
         ProfilZakaznika aktualni = null;
         try (BufferedReader br = new BufferedReader(
                 new InputStreamReader(dodavatel.otevri(), StandardCharsets.UTF_8))) {
@@ -261,15 +265,49 @@ public class SpravceSouboru {
                             System.err.println("Neplatné ID zboží u zákazníka " + aktualni.id + ": " + id.trim());
                         }
                     }
-                } else if (klic.startsWith("konverzace")) {
-                    aktualni.pridejKonverzaci(hodnota);
+                } else {
+                    java.util.regex.Matcher m = KLIC_KONVERZACE.matcher(klic);
+                    if (m.matches()) {
+                        int cislo = m.group(1).isEmpty() ? 1000 + texty.computeIfAbsent(aktualni.id, k -> new TreeMap<>()).size()
+                                : Integer.parseInt(m.group(1));
+                        if (m.group(2) != null) {
+                            podminky.computeIfAbsent(aktualni.id, k -> new HashMap<>()).put(cislo, hodnota);
+                        } else {
+                            texty.computeIfAbsent(aktualni.id, k -> new TreeMap<>()).put(cislo, hodnota);
+                        }
+                    }
                 }
             }
         } catch (IOException e) {
             System.err.println("Chyba při čtení zákazníků (" + popisZdroje + "): " + e.getMessage());
         }
+
+        for (Map.Entry<Integer, ProfilZakaznika> e : profily.entrySet()) {
+            Map<Integer, String> textyZakaznika = texty.get(e.getKey());
+            if (textyZakaznika == null) continue;
+            Map<Integer, String> podminkyZakaznika = podminky.getOrDefault(e.getKey(), new HashMap<>());
+            for (Map.Entry<Integer, String> k : textyZakaznika.entrySet()) {
+                String podminka = podminkyZakaznika.get(k.getKey());
+                if (podminka == null || podminka.isBlank()) {
+                    e.getValue().pridejKonverzaci(k.getValue());
+                    continue;
+                }
+                try {
+                    String[] casti = podminka.split(":", 2);
+                    StavHry.Vylepseni vylepseni = StavHry.Vylepseni.valueOf(casti[0].trim().toUpperCase());
+                    int uroven = casti.length > 1 ? Integer.parseInt(casti[1].trim()) : 1;
+                    e.getValue().pridejKonverzaci(k.getValue(), vylepseni, uroven);
+                } catch (IllegalArgumentException ex) {
+                    System.err.println("Neplatné vylepšení u konverzace " + k.getKey() + " zákazníka "
+                            + e.getKey() + ": " + podminka + " (konverzace se přeskočí)");
+                }
+            }
+        }
         return profily;
     }
+
+    private static final java.util.regex.Pattern KLIC_KONVERZACE =
+            java.util.regex.Pattern.compile("konverzace(\\d*)(_vylepseni)?");
 
     /**
      * Načte plán směn (smeny.txt): které zboží je v jaké směně k dispozici a speciální směny.

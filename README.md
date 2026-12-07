@@ -13,6 +13,8 @@ Zákazníci posílají zboží po pásu a ty ho markuješ, zadáváš kódy, vyb
 - souhrn na konci směny s hvězdami (1–3), bonusem a zbožím, které přibude v další směně
 - zboží se nekupuje, po každé směně se přidává podle plánu v `smeny.txt` (včetně speciálních směn)
 - obchod s vylepšeními a hudbou
+- konverzace zákazníků v `zakaznici/zakaznici.txt`, které se dají odemknout koupí vylepšení (`konverzace2_vylepseni=PLATBA_KARTOU`)
+- pás se přizpůsobí velikosti okna (i celé obrazovce) a drží stejnou rychlost
 - ukládání a načítání her, a to i uprostřed rozehrané směny
 - statistiky a nastavení (hlasitost se ukládá do `nastaveni.cfg`)
 
