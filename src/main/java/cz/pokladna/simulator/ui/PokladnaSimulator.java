@@ -682,7 +682,7 @@ public class PokladnaSimulator extends JPanel {
                         "Klikni na terminál", "Zákazník platí kartou " + Vzhled.kc(cenaNakupu));
             }
         } else {
-            int[] bankovky = {100, 200, 500, 1000, 2000, 5000};
+            int[] bankovky = {10, 20, 50, 100, 150, 200, 500, 1000, 2000, 5000};
             int dalZakanik = 0;
             for (int b : bankovky) {
                 if (b > cenaNakupu) {
