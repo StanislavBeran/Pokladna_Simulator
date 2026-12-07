@@ -57,7 +57,7 @@ public class KonecSmenyOkno extends JPanel {
         });
     }
 
-    public void zobraz(SouhrnSmeny s, List<String> noveZbozi, Runnable pokracovat, Runnable doObchodu) {
+    public void zobraz(SouhrnSmeny s, List<String> noveZbozi, String specialniSmena, Runnable pokracovat, Runnable doObchodu) {
         this.hvezdy = s.hvezdy;
         this.naPokracovani = pokracovat;
         okno.removeAll();
@@ -91,15 +91,22 @@ public class KonecSmenyOkno extends JPanel {
 
         if (noveZbozi != null && !noveZbozi.isEmpty()) {
             okno.add(Box.createVerticalStrut(14));
-            okno.add(stred(stitek("Nově k odemčení v obchodě", FONT_MALY, Vzhled.TEXT_TLUMENY)));
+            okno.add(stred(stitek("Nové zboží v příští směně", FONT_MALY, Vzhled.TEXT_TLUMENY)));
             okno.add(Box.createVerticalStrut(6));
             okno.add(stred(vytvorCipy(noveZbozi)));
+        }
+
+        if (specialniSmena != null && !specialniSmena.isEmpty()) {
+            okno.add(Box.createVerticalStrut(14));
+            okno.add(stred(stitek("Příští směna je speciální", FONT_MALY, Vzhled.ZLATA)));
+            okno.add(Box.createVerticalStrut(4));
+            okno.add(stred(stitek(specialniSmena, FONT_POPIS, Vzhled.TEXT)));
         }
 
         okno.add(Box.createVerticalStrut(22));
         JPanel tlacitka = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         tlacitka.setOpaque(false);
-        if (noveZbozi != null && !noveZbozi.isEmpty() && doObchodu != null) {
+        if (doObchodu != null) {
             JButton btnObchod = Vzhled.sekundarni("Do obchodu", FONT_TLACITKO);
             btnObchod.setPreferredSize(new Dimension(170, 46));
             btnObchod.addActionListener(e -> {

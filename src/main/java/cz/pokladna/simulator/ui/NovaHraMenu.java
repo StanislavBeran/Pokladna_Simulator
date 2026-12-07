@@ -61,16 +61,13 @@ public class NovaHraMenu extends JPanel {
 
             if (!surovyNazev.isEmpty()) {
                 String jmenoHry = SpravceSouboru.ocistiJmeno(surovyNazev);
-                List<Integer> startovniZbozi = new ArrayList<>();
-                startovniZbozi.add(16);
                 SpravceSouboru.ulozHruDoSouboru(indexSlotu, jmenoHry, "0", 0, "000000",
-                        startovniZbozi, "obchod_theme", new ArrayList<>(List.of("obchod_theme")), obtiznost);
+                        "obchod_theme", new ArrayList<>(List.of("obchod_theme")), obtiznost);
                 PokladnaSimulator simulator = hlavniOkno.getSimulator();
                 simulator.nastavObtiznost(obtiznost);
                 simulator.nactiPenize(0);
                 simulator.nactiXp(0);
                 simulator.nactiVylepseni("000000");
-                simulator.nactiOdemceneZbozi(startovniZbozi);
                 simulator.nactiStatistiky(0, 0, 0, 0, 1, 0, 0);
                 simulator.nastavDetailyHry(indexSlotu, jmenoHry, "obchod_theme", null);
                 SpravceZvuku.zastav("obchodak_theme_sound");

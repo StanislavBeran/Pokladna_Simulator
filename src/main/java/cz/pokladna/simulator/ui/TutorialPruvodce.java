@@ -160,14 +160,15 @@ public class TutorialPruvodce extends JPanel {
             case SMENY:
                 obsah("Směny",
                         "Hra se dělí na směny. Každá má cíl tržby, který ukazuje lišta nahoře. "
-                                + "Až ho splníš, začne další, těžší směna a v obchodě se odemknou nové produkty.",
+                                + "Až ho splníš, začne další směna a objeví se v ní nové produkty. "
+                                + "Občas přijde i speciální směna s omezenou nabídkou.",
                         "Rozumím");
                 break;
             case PENIZE:
                 obsah("Peníze",
                         "Tady vidíš své peníze. Tržba z nákupů jde do kasy obchodu, ty dostaneš výplatu "
                                 + "až za dokončenou směnu. Čím lepší hodnocení, tím vyšší výplata. Utrácej ji v Obchodě "
-                                + "(tlačítko na obrazovce pokladny): koupíš nové zboží, vylepšení pokladny a hudbu.",
+                                + "(tlačítko na obrazovce pokladny): koupíš vylepšení pokladny a hudbu.",
                         "Rozumím");
                 break;
             case ZBOZI_NA_PASE:

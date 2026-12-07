@@ -95,6 +95,7 @@ public class PokladnaSimulator extends JPanel {
         setLayout(new BorderLayout());
         vrstvy = new JLayeredPane();
         zboziList = SpravceSouboru.nactiZbozi();
+        stav.setPlanSmen(SpravceSouboru.nactiPlanSmen());
         try {
             bgPanel = okno.new BackgroundPanel(backgroundPath);
             vrstvy.add(bgPanel, JLayeredPane.DEFAULT_LAYER);
@@ -484,13 +485,10 @@ public class PokladnaSimulator extends JPanel {
         stav.setVylepseni(vylepseni);
         aplikujVsechnaVylepseni();
     }
-    public void nactiOdemceneZbozi(List<Integer> odemceneZbozi) {
-        stav.setOdemceneZbozi(odemceneZbozi);
+    /** Obnoví seznam zboží v pokladně podle plánu směn (po změně čísla směny). */
+    private void obnovDostupneZbozi() {
         if (panelObrazovky != null) {
             panelObrazovky.obnovSeznamZbozi();
-        }
-        if (obchodMenu != null) {
-            obchodMenu.aktualizujNabidku();
         }
     }
     public void zahajTutorial() {
@@ -823,29 +821,55 @@ public class PokladnaSimulator extends JPanel {
                 if (datumPanel != null) datumPanel.repaint();
         }
         if (obchodMenu != null) obchodMenu.aktualizujNabidku();
+        obnovDostupneZbozi();
 
         if (konecSmeny == null) return;
         if (spravcePasu != null) spravcePasu.pozastav();
         if (notifikacniBanner != null) notifikacniBanner.skryj();
         SpravceZvuku.prehraj("mince");
 
-        konecSmeny.zobraz(souhrn, noveOdemcitelneZbozi(stav.getCisloSmeny()), () -> {
+        int dalsiSmena = stav.getCisloSmeny();
+        konecSmeny.zobraz(souhrn, noveZboziVeSmene(dalsiSmena), popisSpecialniSmeny(dalsiSmena), () -> {
             obnovHru();
             if (notifikacniBanner != null) {
+                String nazev = stav.getPlanSmen().getNazev(stav.getCisloSmeny());
                 notifikacniBanner.zobraz(NotifikacniBanner.Typ.NOVA_SMENA,
-                        "Směna " + stav.getCisloSmeny(), "Cíl " + Vzhled.kc(stav.getCilSmeny()), 2200);
+                        "Směna " + stav.getCisloSmeny() + (nazev != null ? " · " + nazev : ""),
+                        "Cíl " + Vzhled.kc(stav.getCilSmeny()), 2200);
             }
         }, this::zobrazObchod);
     }
 
-    private List<String> noveOdemcitelneZbozi(int cisloSmeny) {
+    /** Názvy zboží, které se poprvé objeví v dané směně podle plánu směn. */
+    private List<String> noveZboziVeSmene(int cisloSmeny) {
+        List<Integer> noveId = stav.getPlanSmen().noveZbozi(cisloSmeny);
         List<String> nove = new ArrayList<>();
-        for (Zbozi z : zboziList) {
-            if (z.lvlOdemknuti == cisloSmeny && !stav.getOdemceneZbozi().contains(z.id)) {
-                nove.add(z.nazev.replace('_', ' '));
+        for (int id : noveId) {
+            for (Zbozi z : zboziList) {
+                if (z.id == id) {
+                    nove.add(z.nazev.replace('_', ' '));
+                    break;
+                }
             }
         }
         return nove;
+    }
+
+    /** Popis speciální směny (omezená nabídka), nebo null u běžné směny. */
+    private String popisSpecialniSmeny(int cisloSmeny) {
+        PlanSmen plan = stav.getPlanSmen();
+        if (!plan.jeOmezenaNaVybraneZbozi(cisloSmeny)) return null;
+        List<String> nazvy = new ArrayList<>();
+        for (int id : plan.dostupneZbozi(cisloSmeny)) {
+            for (Zbozi z : zboziList) {
+                if (z.id == id) {
+                    nazvy.add(z.nazev.replace('_', ' '));
+                    break;
+                }
+            }
+        }
+        String nazev = plan.getNazev(cisloSmeny);
+        return (nazev != null ? nazev : "Speciální směna") + ": jen " + String.join(", ", nazvy);
     }
 
     private int vypocitejXpZaNakup(List<Zbozi> uctenka) {
@@ -905,6 +929,7 @@ public class PokladnaSimulator extends JPanel {
         stav.setCelkemVydelano(celkemVydelano);
         stav.setCisloSmeny(cisloSmeny);
         stav.obnovRozehranouSmenu(trzbaSmeny, cilSmeny);
+        obnovDostupneZbozi();
     }
 
     public void nactiStatistikySmeny(int zakaznici, int spokojeni, int nastvani, int chyby, int nejlepsiKombo) {
@@ -930,17 +955,10 @@ public class PokladnaSimulator extends JPanel {
         return zboziList;
     }
 
-    public void odemkniZbozi(int id) {
-        if (stav.odemkniZbozi(id)) {
-            if (panelObrazovky != null) {
-                panelObrazovky.obnovSeznamZbozi();
-            }
-        }
-    }
     public void ulozHru() {
         if (!stav.jeHraNactena()) return;
         SpravceSouboru.ulozHruDoSouboru(stav.getAktualniSlot(), stav.getJmenoObchodu(), String.valueOf(stav.getPenize()),
-                stav.getCelkoveXp(), stav.getVylepseni(), stav.getOdemceneZbozi(), stav.getVybranaHudba(), stav.getOdemcenaHudba(),
+                stav.getCelkoveXp(), stav.getVylepseni(), stav.getVybranaHudba(), stav.getOdemcenaHudba(),
                 stav.getCelkemObslouzeno(), stav.getNejlepsiKombo(), stav.getNejlepsiTrzbaSmeny(),
                 stav.getCelkemVydelano(), stav.getCisloSmeny(),
                 stav.getTrzbaSmeny(), stav.getCilSmeny(),

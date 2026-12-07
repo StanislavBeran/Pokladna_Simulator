@@ -1,0 +1,129 @@
+# ============================================================================
+# Plán směn: které zboží se objeví v jaké směně
+# ============================================================================
+# Zboží se už nekupuje. Postupně se přidává podle tohoto souboru po každé směně.
+#
+# Formát:
+#   [N]               číslo směny, kterou blok popisuje (od 1)
+#   pridat=ID,ID,...  zboží, které se od této směny přidá do nabídky a zůstane
+#                     v ní i ve všech dalších směnách
+#   jen=ID,ID,...     SPECIÁLNÍ SMĚNA: jen v této jedné směně bude v nabídce
+#                     pouze tohle zboží. Další směny se tím neovlivní.
+#   nazev=Text        název směny (ukáže se v okně konce směny a v upozornění)
+#   cil=1.0           násobič cíle tržby pro tuto směnu (výchozí 1.0)
+#                     Pozor: při malém počtu levných produktů dej menší číslo,
+#                     jinak bude směna hodně dlouhá.
+#
+# ID zboží jsou ve zbozi.txt (druhý sloupec). Řádky s # jsou komentáře.
+# Směna bez bloku přidává 0 nového zboží, nabídka z minulé směny zůstává.
+# Směna 1 musí obsahovat ID 16 (rohlík), na tom stojí tutoriál.
+# Od 2. směny jsou cíle tržby poloviční oproti původním (viz StavHry).
+# ============================================================================
+
+[1]
+pridat=16
+
+[2]
+pridat=5,14
+
+[3]
+pridat=26,28
+
+[4]
+pridat=39,40,46
+
+[5]
+pridat=47,48
+
+[6]
+pridat=1,6
+
+[7]
+pridat=7,8,12
+
+[8]
+pridat=25,27,44
+
+[9]
+pridat=2,13
+
+[10]
+pridat=24,4,23
+
+[11]
+pridat=3,11,15
+
+[12]
+pridat=21,9,17
+
+[13]
+pridat=29,38,10
+
+[14]
+pridat=22,61
+
+# Speciální směna: pekařská nabídka (levné zboží, proto menší cíl)
+[15]
+nazev=Pekařská směna
+pridat=30,37,45
+jen=12,13,14,15,16,17
+cil=0.25
+
+[16]
+pridat=49,66,20
+
+[17]
+pridat=62,51
+
+[18]
+pridat=42,33
+
+[19]
+pridat=31,60,34
+
+# Speciální směna: celá nabídka je jen jeden produkt (Eidam 30)
+[20]
+nazev=Eidamová směna
+pridat=63
+jen=29
+cil=1.0
+
+[21]
+pridat=43,32,68
+
+[22]
+pridat=50,75,35
+
+[23]
+pridat=41,53
+
+[24]
+pridat=36,67
+
+[25]
+pridat=73,18
+
+[26]
+pridat=69,57
+
+[27]
+pridat=70,52,76
+
+[28]
+pridat=54,56
+
+[29]
+pridat=58,64,71
+
+# Speciální směna: jen pivo, u každého zákazníka kontrola občanky
+[30]
+nazev=Pivní směna
+pridat=72,65,55
+jen=36
+cil=0.8
+
+[31]
+pridat=74
+
+[32]
+pridat=59

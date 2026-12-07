@@ -191,7 +191,6 @@ public class NacistHruMenu extends JPanel {
                     simulator.nactiPenize(hra.pocetPenez);
                     simulator.nactiXp(hra.xp);
                     simulator.nactiVylepseni(hra.vylepseni);
-                    simulator.nactiOdemceneZbozi(hra.odemceneZbozi);
                     simulator.nactiStatistiky(hra.celkemObslouzeno, hra.nejlepsiKombo,
                             hra.nejlepsiTrzbaSmeny, hra.celkemVydelano, hra.cisloSmeny,
                             hra.trzbaSmeny, hra.cilSmeny);

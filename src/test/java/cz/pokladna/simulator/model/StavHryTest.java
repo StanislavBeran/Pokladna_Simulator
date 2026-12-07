@@ -21,12 +21,43 @@ class StavHryTest {
     }
 
     @Test
-    void odemkniZboziPridaNoveAleNeDuplikuje() {
+    void bezPlanuJeDostupnyJenRohlik() {
         StavHry s = new StavHry();
-        assertTrue(s.odemkniZbozi(42));
-        assertTrue(s.getOdemceneZbozi().contains(42));
+        assertEquals(java.util.List.of(PlanSmen.VYCHOZI_ZBOZI_ID), s.getOdemceneZbozi());
+    }
 
-        assertFalse(s.odemkniZbozi(42));
+    @Test
+    void zboziSeMeniSCislemSmenyPodlePlanu() {
+        StavHry s = new StavHry();
+        s.setPlanSmen(PlanSmen.zRadku(java.util.List.of("[1]", "pridat=16", "[2]", "pridat=5,14")));
+        assertEquals(java.util.List.of(16), s.getOdemceneZbozi());
+
+        s.setCisloSmeny(2);
+        assertEquals(java.util.List.of(16, 5, 14), s.getOdemceneZbozi());
+    }
+
+    @Test
+    void uzavreniSmenyOdemkneZboziDalsiSmeny() {
+        StavHry s = new StavHry();
+        s.setPlanSmen(PlanSmen.zRadku(java.util.List.of("[1]", "pridat=16", "[2]", "pridat=5")));
+        s.zahajNovouSmenu();
+        assertFalse(s.getOdemceneZbozi().contains(5));
+
+        s.uzavriSmenu();
+        assertEquals(2, s.getCisloSmeny());
+        assertTrue(s.getOdemceneZbozi().contains(5));
+    }
+
+    @Test
+    void specialniSmenaMaPoloviniCileZPlanu() {
+        StavHry s = new StavHry();
+        s.setCisloSmeny(5);
+        s.zahajNovouSmenu();
+        int bezUpravy = s.getCilSmeny();
+
+        s.setPlanSmen(PlanSmen.zRadku(java.util.List.of("[5]", "jen=16", "cil=0.5")));
+        s.zahajNovouSmenu();
+        assertEquals(Math.round(bezUpravy * 0.5), s.getCilSmeny());
     }
 
     @Test
@@ -140,7 +171,19 @@ class StavHryTest {
     @Test
     void prvniSmenaMaTretinovyCilOprotiPuvodnimu() {
         assertEquals(200, StavHry.vypoctiCilSmeny(1, 1));
-        assertEquals(850, StavHry.vypoctiCilSmeny(2, 1));
+    }
+
+    @Test
+    void smenyOdDruheMajiPolovicniCilOprotiPuvodnimu() {
+        // Původní cíl 2. směny byl 850, 10. směny 2850 a 20. směny 5350 (level 1).
+        assertEquals(425, StavHry.vypoctiCilSmeny(2, 1));
+        assertEquals(1425, StavHry.vypoctiCilSmeny(10, 1));
+        assertEquals(2675, StavHry.vypoctiCilSmeny(20, 1));
+        for (int smena = 2; smena <= 100; smena++) {
+            int puvodni = Math.max(500, 600 + (smena - 1) * 250);
+            assertTrue(StavHry.vypoctiCilSmeny(smena, 1) <= puvodni / 2 + 1,
+                    "směna " + smena + " musí být nejméně o 50 % kratší");
+        }
     }
 
     @Test

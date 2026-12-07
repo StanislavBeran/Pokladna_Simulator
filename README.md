@@ -10,10 +10,29 @@ Zákazníci posílají zboží po pásu a ty ho markuješ, zadáváš kódy, vyb
 - interaktivní tutoriál pro první směnu
 - pás se zbožím, pokladní displej s vyhledáváním zboží a vracení peněz
 - karta zákazníka s náhodnou fotkou, ukazatelem spokojenosti a místem pro chat
-- souhrn na konci směny s hvězdami (1–3), bonusem a nově odemčeným zbožím
+- souhrn na konci směny s hvězdami (1–3), bonusem a zbožím, které přibude v další směně
+- zboží se nekupuje, po každé směně se přidává podle plánu v `smeny.txt` (včetně speciálních směn)
 - obchod s vylepšeními a hudbou
 - ukládání a načítání her, a to i uprostřed rozehrané směny
 - statistiky a nastavení (hlasitost se ukládá do `nastaveni.cfg`)
+
+## Plán směn (`smeny.txt`)
+
+Soubor `src/main/resources/smeny.txt` určuje, které zboží je v jaké směně k dispozici. Každý blok `[N]` popisuje směnu N:
+
+```
+[20]
+nazev=Eidamová směna
+pridat=63
+jen=29
+cil=1.0
+```
+
+- `pridat` přidá zboží do nabídky od této směny dál (ID jsou ve `zbozi.txt`)
+- `jen` vytvoří speciální směnu: jen v ní bude v nabídce pouze toto zboží
+- `nazev` je název směny, `cil` násobí cíl tržby (u malé nabídky levného zboží ho zmenši, ať směna není moc dlouhá)
+
+Soubor se načítá při spuštění hry. Cíle tržby jsou od 2. směny poloviční oproti původním.
 
 ## Ovládání
 

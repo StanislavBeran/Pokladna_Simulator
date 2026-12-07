@@ -1,6 +1,7 @@
 package cz.pokladna.simulator.io;
 
 import cz.pokladna.simulator.model.Obtiznost;
+import cz.pokladna.simulator.model.PlanSmen;
 import cz.pokladna.simulator.model.ProfilZakaznika;
 import cz.pokladna.simulator.model.TypZbozi;
 import cz.pokladna.simulator.model.UlozenaHra;
@@ -48,14 +49,13 @@ public class SpravceSouboru {
     public static UlozenaHra nactiUlozeneHryZeSouboru(String cesta) {
         File soubor = new File(cesta);
         if (!soubor.exists() || soubor.length() == 0) {
-            return new UlozenaHra(STAV_PRAZDNY, 0, 0, "00000", null, "obchod_theme", new ArrayList<>(List.of("obchod_theme")));
+            return new UlozenaHra(STAV_PRAZDNY, 0, 0, "00000", "obchod_theme", new ArrayList<>(List.of("obchod_theme")));
         }
 
         String jmenoObchodu = "Neznámé";
         int penize = 0;
         int xp = 0;
         String vylepseni = "00000";
-        ArrayList<Integer> odemceneZbozi = new ArrayList<>();
         String vybranaHudba = "obchod_theme";
         List<String> odemcenaHudba = new ArrayList<>();
         int celkemObslouzeno = 0;
@@ -94,15 +94,7 @@ public class SpravceSouboru {
                         } else if (radek.startsWith("Vylepseni")) {
                             vylepseni = hodnota;
                         } else if (radek.startsWith("OdemceneZbozi")) {
-                            String[] ids = hodnota.split(",");
-                            for (String id : ids) {
-                                if (id.trim().isEmpty()) continue;
-                                try {
-                                    odemceneZbozi.add(Integer.parseInt(id.trim()));
-                                } catch (NumberFormatException e) {
-                                    System.err.println("Přeskakuji neplatné ID zboží v uložené hře (" + cesta + "): " + id.trim());
-                                }
-                            }
+                            // Starší uložené hry: zboží se už nekupuje, dostupnost řídí smeny.txt. Řádek ignorujeme.
                         } else if (radek.startsWith("VybranaHudba")) {
                             vybranaHudba = hodnota;
                         } else if (radek.startsWith("OdemcenaHudba")) {
@@ -142,7 +134,7 @@ public class SpravceSouboru {
                     }
                 }
             }
-            UlozenaHra vysledek = new UlozenaHra(jmenoObchodu, penize, xp, vylepseni, odemceneZbozi, vybranaHudba, odemcenaHudba);
+            UlozenaHra vysledek = new UlozenaHra(jmenoObchodu, penize, xp, vylepseni, vybranaHudba, odemcenaHudba);
             vysledek.celkemObslouzeno = celkemObslouzeno;
             vysledek.nejlepsiKombo = nejlepsiKombo;
             vysledek.nejlepsiTrzbaSmeny = nejlepsiTrzbaSmeny;
@@ -159,26 +151,22 @@ public class SpravceSouboru {
             return vysledek;
         } catch (IOException e) {
             System.err.println("Chyba při čtení uložené hry (" + cesta + "): " + e.getMessage());
-            return new UlozenaHra(STAV_CHYBA, 0, 0, "00000", null, "obchod_theme", null);
+            return new UlozenaHra(STAV_CHYBA, 0, 0, "00000", "obchod_theme", null);
         }
     }
 
-    public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni, List<Integer> odemceneZbozi, String vybranaHudba, List<String> odemcenaHudba, Obtiznost obtiznost) {
-        ulozHruDoSouboru(slot, jmeno, penize, xp, vylepseni, odemceneZbozi, vybranaHudba, odemcenaHudba,
+    public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni, String vybranaHudba, List<String> odemcenaHudba, Obtiznost obtiznost) {
+        ulozHruDoSouboru(slot, jmeno, penize, xp, vylepseni, vybranaHudba, odemcenaHudba,
                 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, obtiznost);
     }
 
     public static void ulozHruDoSouboru(int slot, String jmeno, String penize, int xp, String vylepseni,
-                                        List<Integer> odemceneZbozi, String vybranaHudba, List<String> odemcenaHudba,
+                                        String vybranaHudba, List<String> odemcenaHudba,
                                         int celkemObslouzeno, int nejlepsiKombo, int nejlepsiTrzbaSmeny,
                                         int celkemVydelano, int cisloSmeny, int trzbaSmeny, int cilSmeny,
                                         int zakazniciSmeny, int spokojeniSmeny, int nastvaniSmeny,
                                         int chybySmeny, int nejlepsiKomboSmeny, Obtiznost obtiznost) {
         if (obtiznost == null) obtiznost = Obtiznost.VYCHOZI;
-        if (odemceneZbozi == null) {
-            odemceneZbozi = new ArrayList<>();
-            odemceneZbozi.add(16);
-        }
         if (!SLOZKA_ULOZENYCH_HER.exists() && !SLOZKA_ULOZENYCH_HER.mkdirs()) {
             System.err.println("Nepodařilo se vytvořit složku pro uložené hry: " + SLOZKA_ULOZENYCH_HER.getAbsolutePath());
             return;
@@ -192,12 +180,6 @@ public class SpravceSouboru {
             writer.println("XP: " + xp + ";");
             writer.println("Vylepseni: " + vylepseni + ";");
 
-            StringBuilder odemceneZboziText = new StringBuilder();
-            for (int i = 0; i < odemceneZbozi.size(); i++) {
-                odemceneZboziText.append(odemceneZbozi.get(i));
-                if (i != odemceneZbozi.size() - 1) odemceneZboziText.append(",");
-            }
-            writer.println("OdemceneZbozi: " + odemceneZboziText + ";");
             writer.println("VybranaHudba: " + vybranaHudba + ";");
 
             String odemcenaHudbaText = (odemcenaHudba == null) ? "" : String.join(",", odemcenaHudba);
@@ -287,6 +269,39 @@ public class SpravceSouboru {
             System.err.println("Chyba při čtení zákazníků (" + popisZdroje + "): " + e.getMessage());
         }
         return profily;
+    }
+
+    /**
+     * Načte plán směn (smeny.txt): které zboží je v jaké směně k dispozici a speciální směny.
+     * Nejdřív se zkouší soubor na disku (src/main/resources/smeny.txt), pak classpath.
+     * Když chybí, použije se výchozí plán (jen rohlík).
+     */
+    public static PlanSmen nactiPlanSmen() {
+        File diskovyOverride = new File("src/main/resources/smeny.txt");
+        try {
+            if (diskovyOverride.exists() && diskovyOverride.length() > 0) {
+                return nactiPlanSmenZeStreamu(new FileInputStream(diskovyOverride), diskovyOverride.getPath());
+            }
+            InputStream is = SpravceSouboru.class.getResourceAsStream("/smeny.txt");
+            if (is != null) {
+                return nactiPlanSmenZeStreamu(is, "classpath:/smeny.txt");
+            }
+        } catch (IOException e) {
+            System.err.println("Chyba při čtení smeny.txt: " + e.getMessage());
+        }
+        System.err.println("Soubor smeny.txt nebyl nalezen, použije se výchozí plán (jen rohlík).");
+        return PlanSmen.vychozi();
+    }
+
+    private static PlanSmen nactiPlanSmenZeStreamu(InputStream is, String popisZdroje) throws IOException {
+        List<String> radky = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String radek;
+            while ((radek = br.readLine()) != null) radky.add(radek);
+        }
+        PlanSmen plan = PlanSmen.zRadku(radky);
+        System.out.println("Načten plán směn ze zdroje: " + popisZdroje);
+        return plan;
     }
 
     public static List<Zbozi> nactiZbozi() {

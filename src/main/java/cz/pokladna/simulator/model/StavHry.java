@@ -34,14 +34,19 @@ public class StavHry {
     private static final int PRVNI_SMENA_KRATSI_KRAT = 3;
     private static final int MIN_CIL_PRVNI_SMENY = 150;
     private static final int XP_NA_LEVEL = 100;
-    private static final int VYCHOZI_ODEMCENE_ID = 16;
+    /** Od 2. směny jsou cíle tržby poloviční oproti původním (zboží se už nekupuje, směny jsou kratší). */
+    public static final double NASOBIC_CILE_OD_DRUHE_SMENY = 0.5;
+    private static final int MIN_CIL_SMENY = 250;
+    private static final int MIN_CIL_SPECIALNI_SMENY = 100;
     private static final String VYCHOZI_VYLEPSENI = "000000";
 
     private Obtiznost obtiznost = Obtiznost.VYCHOZI;
     private int penize = 0;
     private int celkoveXp = 0;
     private String vylepseni = VYCHOZI_VYLEPSENI;
-    private List<Integer> odemceneZbozi = new ArrayList<>(List.of(VYCHOZI_ODEMCENE_ID));
+    private PlanSmen planSmen = PlanSmen.vychozi();
+    private List<Integer> dostupneZboziCache = null;
+    private int dostupneZboziCacheSmena = -1;
     private String jmenoObchodu = "Můj Obchod";
     private int aktualniSlot = 1;
     private String vybranaHudba = "obchod_theme";
@@ -192,22 +197,29 @@ public class StavHry {
         return srazka;
     }
 
+    /** ID zboží dostupného v aktuální směně podle plánu směn (smeny.txt). */
     public List<Integer> getOdemceneZbozi() {
-        return odemceneZbozi;
-    }
-
-    public void setOdemceneZbozi(List<Integer> odemceneZbozi) {
-        if (odemceneZbozi == null) {
-            this.odemceneZbozi = new ArrayList<>(List.of(VYCHOZI_ODEMCENE_ID));
-        } else {
-            this.odemceneZbozi = odemceneZbozi;
+        if (dostupneZboziCache == null || dostupneZboziCacheSmena != cisloSmeny) {
+            dostupneZboziCache = planSmen.dostupneZbozi(cisloSmeny);
+            dostupneZboziCacheSmena = cisloSmeny;
         }
+        return dostupneZboziCache;
     }
 
-    public boolean odemkniZbozi(int id) {
-        if (odemceneZbozi.contains(id)) return false;
-        odemceneZbozi.add(id);
-        return true;
+    public PlanSmen getPlanSmen() {
+        return planSmen;
+    }
+
+    public void setPlanSmen(PlanSmen planSmen) {
+        this.planSmen = (planSmen != null) ? planSmen : PlanSmen.vychozi();
+        this.dostupneZboziCache = null;
+    }
+
+    /** Spočítá cíl aktuální směny včetně úpravy ze speciální směny v plánu. */
+    private int spoctiCilAktualniSmeny() {
+        double nasobic = planSmen.getNasobicCile(cisloSmeny);
+        int cil = (int) Math.round(vypoctiCilSmeny(cisloSmeny, getLevel(), obtiznost) * nasobic);
+        return (nasobic == 1.0) ? cil : Math.max(MIN_CIL_SPECIALNI_SMENY, cil);
     }
 
     public String getJmenoObchodu() {
@@ -314,7 +326,7 @@ public class StavHry {
     public void setCisloSmeny(int v) { this.cisloSmeny = Math.max(1, v); }
 
     public void zahajNovouSmenu() {
-        cilSmeny = vypoctiCilSmeny(cisloSmeny, getLevel(), obtiznost);
+        cilSmeny = spoctiCilAktualniSmeny();
         trzbaSmeny = 0;
         zakazniciSmeny = 0;
         spokojeniSmeny = 0;
@@ -388,7 +400,7 @@ public class StavHry {
 
     public void obnovRozehranouSmenu(int ulozenaTrzba, int ulozenyCil) {
         trzbaSmeny = Math.max(0, ulozenaTrzba);
-        cilSmeny = (ulozenyCil > 0) ? ulozenyCil : vypoctiCilSmeny(cisloSmeny, getLevel(), obtiznost);
+        cilSmeny = (ulozenyCil > 0) ? ulozenyCil : spoctiCilAktualniSmeny();
         zakazniciSmeny = 0;
         spokojeniSmeny = 0;
         nastvaniSmeny = 0;
@@ -405,7 +417,7 @@ public class StavHry {
         zaklad += (level - 1) * 100;
         int cil = cisloSmeny <= 1
                 ? Math.max(MIN_CIL_PRVNI_SMENY, zaklad / PRVNI_SMENA_KRATSI_KRAT)
-                : Math.max(500, zaklad);
+                : Math.max(MIN_CIL_SMENY, (int) Math.round(Math.max(500, zaklad) * NASOBIC_CILE_OD_DRUHE_SMENY));
         Obtiznost o = (obtiznost != null) ? obtiznost : Obtiznost.VYCHOZI;
         return (int) Math.round(cil * o.getNasobicCile());
     }
