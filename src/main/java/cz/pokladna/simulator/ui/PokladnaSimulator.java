@@ -453,7 +453,8 @@ public class PokladnaSimulator extends JPanel {
     private int indexZakaznika(int cisloZakaznika) {
         if (zakaznikPanel == null) return -1;
         return zakazniciPodleCisla.computeIfAbsent(cisloZakaznika,
-                c -> zakaznikPanel.nahodnyIndexMimo(zakazniciPodleCisla.getOrDefault(c - 1, -1)));
+                c -> zakaznikPanel.nahodnyIndexPodleVah(stav.getPlanSmen().vahyZakazniku(stav.getCisloSmeny()),
+                        zakazniciPodleCisla.getOrDefault(c - 1, -1)));
     }
 
     public List<Integer> getPreferovaneZbozi(int cisloZakaznika) {
@@ -822,6 +823,11 @@ public class PokladnaSimulator extends JPanel {
         }
         if (obchodMenu != null) obchodMenu.aktualizujNabidku();
         obnovDostupneZbozi();
+        // Zákazník, který už čeká na další pozici, se vybral podle pravidel staré směny; vybereme ho znovu.
+        if (spravcePasu != null) {
+            int obsluhovany = spravcePasu.getObsluhovanyZakaznik();
+            zakazniciPodleCisla.keySet().removeIf(c -> c > obsluhovany);
+        }
 
         if (konecSmeny == null) return;
         if (spravcePasu != null) spravcePasu.pozastav();

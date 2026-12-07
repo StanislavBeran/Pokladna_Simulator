@@ -2,6 +2,7 @@ package cz.pokladna.simulator.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,8 @@ import java.util.TreeMap;
  * pridat=34,63
  * jen=29
  * cil=1.0
+ * zakaznici=1:70,2:30
+ * zakaznici_jen=2:100
  * </pre>
  */
 public class PlanSmen {
@@ -36,6 +39,10 @@ public class PlanSmen {
         final List<Integer> pridat = new ArrayList<>();
         List<Integer> jen;
         double nasobicCile = 1.0;
+        /** Váhy zákazníků od této směny dál. null = neuvedeno, prázdná mapa = všichni stejně. */
+        Map<Integer, Double> zakaznici;
+        /** Váhy zákazníků jen pro tuto jednu směnu (má přednost před zakaznici). */
+        Map<Integer, Double> zakazniciJen;
     }
 
     private final TreeMap<Integer, Smena> smeny = new TreeMap<>();
@@ -86,6 +93,12 @@ public class PlanSmen {
                     List<Integer> jen = parsujId(hodnota, cisloRadku);
                     aktualni.jen = jen.isEmpty() ? null : jen;
                     break;
+                case "zakaznici":
+                    aktualni.zakaznici = parsujVahy(hodnota, cisloRadku);
+                    break;
+                case "zakaznici_jen":
+                    aktualni.zakazniciJen = parsujVahy(hodnota, cisloRadku);
+                    break;
                 case "cil":
                     try {
                         double nasobic = Double.parseDouble(hodnota.replace(',', '.'));
@@ -114,6 +127,46 @@ public class PlanSmen {
             }
         }
         return ids;
+    }
+
+    /** Naparsuje "ID:procenta,ID:procenta". Neplatné položky přeskočí. */
+    private static Map<Integer, Double> parsujVahy(String text, int cisloRadku) {
+        Map<Integer, Double> vahy = new LinkedHashMap<>();
+        for (String cast : text.split(",")) {
+            String polozka = cast.trim();
+            if (polozka.isEmpty()) continue;
+            int dvojtecka = polozka.indexOf(':');
+            if (dvojtecka < 0) {
+                System.err.println("smeny.txt, řádek " + cisloRadku + ": zákazník musí mít tvar ID:procenta: " + polozka);
+                continue;
+            }
+            try {
+                int id = Integer.parseInt(polozka.substring(0, dvojtecka).trim());
+                String procenta = polozka.substring(dvojtecka + 1).replace("%", "").replace(',', '.').trim();
+                double vaha = Double.parseDouble(procenta);
+                if (id < 1 || vaha <= 0) throw new NumberFormatException("ID i procenta musí být kladné");
+                vahy.merge(id, vaha, Double::sum);
+            } catch (NumberFormatException e) {
+                System.err.println("smeny.txt, řádek " + cisloRadku + ": neplatný zákazník: " + polozka);
+            }
+        }
+        return vahy;
+    }
+
+    /**
+     * Váhy zákazníků pro danou směnu (klíč = číslo zákazníka ze zakaznici.txt, hodnota = procenta).
+     * Prázdná mapa znamená, že se zákazníci vybírají mezi všemi stejně.
+     * Pořadí: zakaznici_jen v dané směně, jinak poslední zakaznici z této nebo dřívější směny.
+     */
+    public Map<Integer, Double> vahyZakazniku(int cisloSmeny) {
+        Smena tato = smeny.get(cisloSmeny);
+        if (tato != null && tato.zakazniciJen != null && !tato.zakazniciJen.isEmpty()) {
+            return Collections.unmodifiableMap(tato.zakazniciJen);
+        }
+        for (Smena s : smeny.headMap(cisloSmeny, true).descendingMap().values()) {
+            if (s.zakaznici != null) return Collections.unmodifiableMap(s.zakaznici);
+        }
+        return Collections.emptyMap();
     }
 
     /** ID zboží, které je k dispozici v dané směně. Nikdy není prázdné. */

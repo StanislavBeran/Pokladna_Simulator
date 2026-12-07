@@ -31,6 +31,8 @@ cil=1.0
 - `pridat` přidá zboží do nabídky od této směny dál (ID jsou ve `zbozi.txt`)
 - `jen` vytvoří speciální směnu: jen v ní bude v nabídce pouze toto zboží
 - `nazev` je název směny, `cil` násobí cíl tržby (u malé nabídky levného zboží ho zmenši, ať směna není moc dlouhá)
+- `zakaznici=1:70,2:30` určí, kteří zákazníci chodí a s jakou šancí v procentech (číslo je blok ve `zakaznici.txt`). Platí od této směny dál, dokud to nepřepíše další směna. Prázdné `zakaznici=` vrátí všechny se stejnou šancí.
+- `zakaznici_jen=2:100` totéž jen pro tu jednu směnu
 
 Soubor se načítá při spuštění hry. Cíle tržby jsou od 2. směny poloviční oproti původním.
 

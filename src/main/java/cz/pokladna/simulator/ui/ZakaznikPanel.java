@@ -137,6 +137,41 @@ public class ZakaznikPanel extends JPanel {
         return novy;
     }
 
+    /**
+     * Vybere zákazníka podle vah (klíč = číslo zákazníka ze zakaznici.txt, hodnota = procenta).
+     * Zákazníci bez obrázku se ignorují. Prázdné nebo nepoužitelné váhy znamenají výběr mezi všemi stejně.
+     * Pokud jde, nevybere znovu zákazníka {@code vynechat}.
+     */
+    public int nahodnyIndexPodleVah(Map<Integer, Double> vahy, int vynechat) {
+        if (zakaznici.isEmpty()) return -1;
+        List<Integer> indexy = new ArrayList<>();
+        List<Double> vyhy = new ArrayList<>();
+        double soucet = 0;
+        if (vahy != null) {
+            for (Map.Entry<Integer, Double> e : vahy.entrySet()) {
+                int index = e.getKey() - 1;
+                if (index < 0 || index >= zakaznici.size() || e.getValue() <= 0) continue;
+                indexy.add(index);
+                vyhy.add(e.getValue());
+                soucet += e.getValue();
+            }
+        }
+        if (indexy.isEmpty()) return nahodnyIndexMimo(vynechat);
+
+        if (indexy.size() > 1 && indexy.contains(vynechat)) {
+            int pozice = indexy.indexOf(vynechat);
+            soucet -= vyhy.get(pozice);
+            indexy.remove(pozice);
+            vyhy.remove(pozice);
+        }
+        double los = nahoda.nextDouble() * soucet;
+        for (int i = 0; i < indexy.size(); i++) {
+            los -= vyhy.get(i);
+            if (los < 0) return indexy.get(i);
+        }
+        return indexy.get(indexy.size() - 1);
+    }
+
     public void novyZakaznik(int index) {
         vycistiChat();
         if (zakaznici.isEmpty()) return;

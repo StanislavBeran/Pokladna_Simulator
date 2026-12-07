@@ -13,6 +13,16 @@
 #   cil=1.0           násobič cíle tržby pro tuto směnu (výchozí 1.0)
 #                     Pozor: při malém počtu levných produktů dej menší číslo,
 #                     jinak bude směna hodně dlouhá.
+#   zakaznici=ID:%,ID:%   které zákazníky potkáš a s jakou šancí, od této směny
+#                     dál, dokud to nepřepíše jiná směna. ID je číslo bloku
+#                     v zakaznici.txt (= zakaznikN.png), % je podíl: 1:70,2:30
+#                     znamená 70 % zákazníka 1 a 30 % zákazníka 2. Součet nemusí
+#                     dávat 100, podíly se přepočítají. Zákazník bez uvedení
+#                     se v té směně neobjeví. Prázdné "zakaznici=" vrátí
+#                     všechny zákazníky se stejnou šancí (výchozí stav).
+#   zakaznici_jen=ID:%    totéž, ale jen pro tuto jednu směnu (speciální směny).
+#                     Má přednost před "zakaznici".
+#   Poznámka: stejný zákazník nepřijde dvakrát po sobě, pokud je v nabídce další.
 #
 # ID zboží jsou ve zbozi.txt (druhý sloupec). Řádky s # jsou komentáře.
 # Směna bez bloku přidává 0 nového zboží, nabídka z minulé směny zůstává.
@@ -21,6 +31,7 @@
 # ============================================================================
 
 [1]
+nazev=První směna
 pridat=16
 
 [2]
@@ -115,12 +126,14 @@ pridat=54,56
 [29]
 pridat=58,64,71
 
-# Speciální směna: jen pivo, u každého zákazníka kontrola občanky
+# Speciální směna: jen pivo, chodí jen Petr (zákazník 2), kontrola občanky
+# Příklad pro běžné směny: zakaznici=1:70,2:30 (od té směny dál 70 % Karel, 30 % Petr)
 [30]
 nazev=Pivní směna
 pridat=72,65,55
 jen=36
 cil=0.8
+zakaznici_jen=2:100
 
 [31]
 pridat=74

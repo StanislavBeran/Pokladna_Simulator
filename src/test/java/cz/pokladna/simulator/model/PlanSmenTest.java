@@ -68,6 +68,32 @@ class PlanSmenTest {
     }
 
     @Test
+    void zakazniciSePlatiOdSmenyDalAJenVariantaJenProJednu() {
+        PlanSmen plan = PlanSmen.zRadku(List.of(
+                "[1]", "pridat=16",
+                "[3]", "zakaznici=1:70, 2:30%",
+                "[5]", "zakaznici_jen=2:100",
+                "[7]", "zakaznici="));
+        assertTrue(plan.vahyZakazniku(1).isEmpty());
+        assertTrue(plan.vahyZakazniku(2).isEmpty());
+
+        assertEquals(java.util.Map.of(1, 70.0, 2, 30.0), plan.vahyZakazniku(3));
+        assertEquals(java.util.Map.of(1, 70.0, 2, 30.0), plan.vahyZakazniku(4));
+
+        assertEquals(java.util.Map.of(2, 100.0), plan.vahyZakazniku(5));
+        assertEquals(java.util.Map.of(1, 70.0, 2, 30.0), plan.vahyZakazniku(6));
+
+        assertTrue(plan.vahyZakazniku(7).isEmpty());
+        assertTrue(plan.vahyZakazniku(20).isEmpty());
+    }
+
+    @Test
+    void neplatneVahyZakazniku_seZPlanuPreskoci() {
+        PlanSmen plan = PlanSmen.zRadku(List.of("[1]", "zakaznici=1:abc,2,3:-5,0:10,4:25"));
+        assertEquals(java.util.Map.of(4, 25.0), plan.vahyZakazniku(1));
+    }
+
+    @Test
     void dodanyPlanSmenObsahujeKazdeZboziPravejednouAPrvniSmenuSRohlikem() throws Exception {
         List<String> radky;
         try (java.io.InputStream is = PlanSmenTest.class.getResourceAsStream("/smeny.txt")) {
